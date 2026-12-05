@@ -551,7 +551,9 @@ function updBar(d){const u=$('#upd');
   else if(d.state==='none'){$('#updMsg').textContent=`You have the latest version (${d.version}).`}
   else if(d.state==='error'){$('#updMsg').textContent='Could not check for update: '+d.message+'. Check the internet and try again.'}}
 aestmo.onUpdate(updBar);
-aestmo.version().then(v=>{$('#verTxt').textContent='Aestmo Returns Recorder '+v;$('#sideVer').textContent='v'+v});
+const WHATS_NEW='Faster update checks (every 30 minutes) and this “Updated” message after each update.';
+aestmo.version().then(async v=>{$('#verTxt').textContent='Aestmo Returns Recorder '+v;$('#sideVer').textContent='v'+v;
+  try{while(!db)await new Promise(r=>setTimeout(r,100));const last=await kvGet('lastVer');if(last!==v){$('#updMsg').textContent=`Version ${v} installed: ${WHATS_NEW}`;setTimeout(()=>{beep(1000,80,2);toast(`✓ Version ${v} installed — ${WHATS_NEW}`,'g')},1500)}await kvSet('lastVer',v)}catch(e){}});
 $('#updChk').onclick=()=>{$('#updMsg').textContent='Checking…';aestmo.checkUpdate()};
 
 /* ---------- start ---------- */

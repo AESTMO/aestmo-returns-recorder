@@ -101,7 +101,7 @@ app.whenReady().then(() => {
 
   createWindow();
   setTimeout(() => checkForUpdate(false), 20000);          // shortly after opening
-  setInterval(() => checkForUpdate(false), 3 * 3600 * 1000); // then every 3 hours
+  setInterval(() => checkForUpdate(false), 30 * 60 * 1000);   // then every 30 minutes
 });
 
 let quittingForUpdate = false;
