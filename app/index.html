@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aestmo Returns Recorder</title>
+<style>
+/* VOICE: a fast, loud warehouse tool — big targets, nothing to read twice
+   IDEA: a security-camera monitor with a stamped evidence strip on every clip
+   PICTURE: the live webcam feed itself, with the burned-in ID/time strip
+   COLOUR/TYPE: aluminium + black, orange pointer; red for problems; Geist
+   LAYOUT: camera left, scan card + result buttons right; report as a table */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1e2023);--ink:light-dark(#111,#eee);--mute:light-dark(#5d6168,#9aa0a8);--line:light-dark(#d3d5d9,#2c2f34);--acc:#ff4f00;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--blue:#2563eb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Geist,system-ui,Segoe UI,Arial,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:44px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px;font-size:15px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:16px;padding:10px max(2vw,12px);background:#0d0e10;color:#eee;flex-wrap:wrap}
+#upd{background:#1d4ed8;color:#fff;display:flex;gap:8px;align-items:center}#upd[hidden]{display:none}#upd button{min-height:28px;padding:2px 10px;border-radius:99px;font-size:12px;border:0;background:#fff;color:#1d4ed8;font-weight:700}#upd button.l{background:transparent;color:#dbeafe;border:1px solid #93c5fd}
+header b{font-size:18px;letter-spacing:-.01em}header b i{color:var(--acc);font-style:normal}
+nav{display:flex;gap:6px}nav button{background:transparent;color:#bbb;border-color:#333;min-height:38px;padding:6px 14px}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:13px;padding:4px 10px;border-radius:99px;background:#26282c;color:#ccc;white-space:nowrap}
+.chip.g{background:#14532d;color:#bbf7d0}.chip.r{background:#7f1d1d;color:#fecaca}
+.view{display:none;padding:14px max(2vw,12px)}.view.on{display:block}
+</style>
+<header>
+  <b>Aestmo <i>Returns</i> Recorder</b>
+  <nav><button data-v="rec" class="on">Record</button><button data-v="rep">Report &amp; claims</button><button data-v="set">Setup</button></nav>
+  <div class="chips"><span class="chip" id="upd" hidden></span><span class="chip" id="chCam">Camera: off</span><span class="chip" id="chDir">Folder: not set</span></div>
+</header>
+
+<style>
+.rec{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px}
+@media(max-width:980px){.rec{grid-template-columns:1fr}}
+.mon{background:#000;border-radius:14px;overflow:hidden;position:relative;aspect-ratio:16/9}
+.mon canvas{width:100%;height:100%;display:block}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 0}.row select,.row input{width:100%}
+label.f{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.pk{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center}
+.pk.live{border:2px solid var(--bad);background:light-dark(#fff5f5,#2a1515)}
+.pk .id{font-size:26px;font-weight:700;word-break:break-all;line-height:1.15}
+.pk .t{font-size:40px;font-weight:600;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--bad);margin-right:6px;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.res button{font-size:18px;font-weight:700;min-height:64px;color:#fff;border:0}
+.res button small{display:block;font-size:12px;font-weight:500;opacity:.85}
+.b-ok{background:var(--ok)}.b-wr{background:var(--bad)}.b-dm{background:var(--warn)}.b-ms{background:#7c3aed}
+.res button:disabled{opacity:.3;cursor:not-allowed}
+.cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.cnt div{background:var(--bg);border-radius:10px;padding:8px 4px}.cnt b{display:block;font-size:22px}.cnt span{font-size:12px;color:var(--mute)}
+.last{list-style:none;margin:0;padding:0;max-height:210px;overflow:auto}
+.last li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;white-space:nowrap}
+.t-OK{background:var(--ok)}.t-WRONG{background:var(--bad)}.t-DAMAGED{background:var(--warn)}.t-MISSING{background:#7c3aed}
+#manual{width:100%}
+.ck ol{margin:0;padding-left:20px;font-size:14px}.ck li{padding:3px 0}
+.ck.live{border-color:var(--acc);border-width:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{font-weight:700;font-size:16px}
+.seg button.on{color:#fff;border-color:transparent}
+.seg button.on[data-p=Flipkart]{background:#2874f0}.seg button.on[data-p=Amazon]{background:#ff9900;color:#111}.seg button.on[data-p=Meesho]{background:#9f2089}
+.pf{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;color:#fff;white-space:nowrap}
+.pf-Flipkart{background:#2874f0}.pf-Amazon{background:#ff9900;color:#111}.pf-Meesho{background:#9f2089}
+</style>
+<section class="view on" id="v-rec">
+  <div class="rec">
+    <div>
+      <div class="mon"><canvas id="cv" width="1280" height="720"></canvas></div>
+      <p class="mute" style="margin:8px 2px 0;font-size:13px">Scan a return label with the USB scanner to start recording. Mark the result to stop. OK videos are deleted; Wrong, Damaged and Missing videos are saved to the folder.</p>
+    </div>
+    <div class="side">
+      <div class="box"><label class="f">Platform</label><div class="seg" id="plat"></div></div>
+      <div class="box row">
+        <div><label class="f" for="acc">Account</label><select id="acc"></select></div>
+        <div><label class="f" for="staff">Staff name</label><input id="staff" placeholder="Name"></div>
+      </div>
+      <div class="pk" id="pk">
+        <div class="mute" id="pkHead">Waiting for scan…</div>
+        <div class="id" id="pkId">—</div>
+        <div class="t" id="pkT"></div>
+      </div>
+      <div class="res">
+        <button class="b-ok" data-r="OK" disabled>OK<small>key 1 · video deleted</small></button>
+        <button class="b-wr" data-r="WRONG" disabled>WRONG<small>key 2 · save video</small></button>
+        <button class="b-dm" data-r="DAMAGED" disabled>DAMAGED<small>key 3 · save video</small></button>
+        <button class="b-ms" data-r="MISSING" disabled>MISSING / EMPTY<small>key 4 · save video</small></button>
+      </div>
+      <div class="row"><button id="snap" disabled>📷 Extra photo (5)</button><button id="cancel" disabled>Cancel (Esc)</button></div>
+      <div class="box ck"><label class="f" id="ckHead">Claim video checklist</label><ol id="ck"></ol></div>
+      <div class="box"><input id="manual" placeholder="Type an ID + Enter if the label won't scan"></div>
+      <div class="box">
+        <div class="cnt"><div><b id="cAll">0</b><span>Scanned</span></div><div><b id="cOk">0</b><span>OK</span></div><div><b id="cBad">0</b><span>Claim</span></div><div><b id="cPend">0</b><span>Pending</span></div></div>
+      </div>
+      <div class="box"><label class="f">Last packets today</label><ul class="last" id="last"></ul></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.bar>div{min-width:140px}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px}.sum b{font-size:22px;display:block}
+.tw{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mute);font-weight:600}
+td input,td select{min-height:34px;padding:4px 8px;font-size:14px}
+td input{width:150px}
+.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+</style>
+<section class="view" id="v-rep">
+  <div class="bar">
+    <div><label class="f" for="fDay">Date</label><input type="date" id="fDay"></div>
+    <div><label class="f" for="fRes">Result</label><select id="fRes"><option value="CLAIM">Wrong + Damaged + Missing</option><option value="">All</option><option>OK</option><option>WRONG</option><option>DAMAGED</option><option>MISSING</option></select></div>
+    <div><label class="f" for="fPlat">Platform</label><select id="fPlat"><option value="">All platforms</option><option>Flipkart</option><option>Amazon</option><option>Meesho</option></select></div>
+    <div><label class="f" for="fAcc">Account</label><select id="fAcc"><option value="">All accounts</option></select></div>
+    <div><label class="f" for="fClaim">Claim status</label><select id="fClaim"><option value="">Any</option></select></div>
+    <div style="flex:1"><label class="f" for="fQ">Search ID</label><input id="fQ" placeholder="AWB / return ID" style="width:100%"></div>
+    <button class="pri" id="xl">Download Excel</button>
+    <button class="pri" id="zip">Download date folder (ZIP)</button>
+    <button id="allRaised">Mark shown as “Claim raised”</button>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div class="tw"><table>
+    <thead><tr><th>Time</th><th>Platform</th><th>Account</th><th>Scanned ID</th><th>Result</th><th>Staff</th><th>Video</th><th>Note</th><th>Claim status</th><th>Claim ID</th><th></th></tr></thead>
+    <tbody id="tb"></tbody></table></div>
+  <p class="mute" style="font-size:13px">Changes save as you type. Data stays on this PC. Use Download Excel to share or keep a copy.</p>
+</section>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;max-width:1100px}
+.set h3{margin:0 0 10px;font-size:16px}
+.set .box>*+*{margin-top:10px}
+.set select,.set input{width:100%}
+</style>
+<section class="view" id="v-set">
+  <div class="set">
+    <div class="box">
+      <h3>1. Camera</h3>
+      <div><label class="f" for="camSel">Webcam</label><select id="camSel"></select></div>
+      <div><label class="f" for="resSel">Video quality</label><select id="resSel"><option value="1280x720">720p (recommended, ~5 MB per 30 s)</option><option value="1920x1080">1080p (sharper, about 2× bigger)</option><option value="854x480">480p (smallest files)</option></select></div>
+      <button class="pri" id="camOn">Start camera</button>
+    </div>
+    <div class="box">
+      <h3>2. Save folder</h3>
+      <p class="mute" style="margin:0;font-size:14px">Videos, photos and Excel files save to <b>Documents\Aestmo Returns</b> unless you choose another folder, for example <b>D:\Return Videos</b>. Files are sorted into Date \ Platform subfolders.</p>
+      <div id="dirName" class="mute">No folder chosen</div>
+      <button class="pri" id="dirPick">Choose folder</button>
+      <button id="dirRe" hidden>Allow access again</button>
+    </div>
+    <div class="box">
+      <h3>3. Options</h3>
+      <div><label class="f" for="acc-Flipkart">Flipkart accounts (comma separated)</label><input id="acc-Flipkart" data-pl="Flipkart"></div>
+      <div><label class="f" for="acc-Amazon">Amazon accounts</label><input id="acc-Amazon" data-pl="Amazon"></div>
+      <div><label class="f" for="acc-Meesho">Meesho accounts</label><input id="acc-Meesho" data-pl="Meesho"></div>
+      <div><label class="f"><input type="checkbox" id="keepOk" style="min-height:auto;width:auto"> Also save videos of OK packets (uses a lot of space)</label></div>
+      <div><label class="f" for="warnSec">Warn when a packet takes longer than (seconds)</label><input type="number" id="warnSec" min="20" value="120"></div>
+      <button id="bk">Backup all records (JSON)</button>
+      <div style="border-top:1px solid var(--line);padding-top:10px"><label class="f">Software version</label><div id="verTxt"></div>
+      <button id="updChk" style="margin-top:6px">Check for update</button><div id="updMsg" class="mute" style="font-size:13px;margin-top:6px"></div></div>
+    </div>
+    <div class="box" style="grid-column:1/-1">
+      <h3>4. Claim rules per platform</h3>
+      <p class="mute" style="margin:0;font-size:14px">This checklist shows to staff while recording. Edit it whenever a platform changes its claim video rules (one step per line). Auto photos save a label photo 2 seconds after the scan and a product photo when Wrong/Damaged/Missing is pressed.</p>
+      <div class="set" id="rulesBox"></div>
+      <button id="rulesReset">Reset rules to default</button>
+    </div>
+    <div class="box" style="grid-column:1/-1">
+      <h3>5. Auto-detect platform from the tracking ID</h3>
+      <p class="mute" style="margin:0;font-size:14px">When a label is scanned, the app first looks for the ID in the returns files you import here. That gives the exact platform, account, Order ID and SKU. If the ID isn't found, it checks the prefix rules. If neither matches, it uses the platform selected on screen and shows a warning.</p>
+      <div class="set">
+        <div><label class="f">Import returns file (Excel / CSV from Seller Hub, Seller Central or Meesho panel)</label>
+          <div class="row"><select id="impP"></select><select id="impA"></select></div>
+          <input type="file" id="impF" accept=".xlsx,.xls,.csv" style="margin-top:8px;width:100%">
+          <div id="impCols" hidden style="margin-top:8px">
+            <label class="f">Tracking / AWB column</label><select id="cTrk" style="width:100%"></select>
+            <label class="f" style="margin-top:6px">Order ID column</label><select id="cOrd" style="width:100%"></select>
+            <label class="f" style="margin-top:6px">SKU column (optional)</label><select id="cSku" style="width:100%"></select>
+            <button class="pri" id="impGo" style="margin-top:8px">Import</button>
+          </div>
+          <p class="mute" id="impInfo" style="font-size:13px"></p>
+          <button id="impClear">Clear imported IDs</button>
+        </div>
+        <div><label class="f">Prefix rules (tracking IDs starting with…), comma separated</label>
+          <div id="preBox"></div>
+          <p class="mute" style="font-size:13px">Example: Flipkart Ekart returns start with FMPR. After a few days, look at the Scanned ID column in the report and add the common starting letters for each platform.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;display:none;z-index:9;max-width:90vw;text-align:center}
+#toast.r{background:var(--bad)}#toast.g{background:var(--ok)}
+#modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:8;padding:20px}
+#modal video{max-width:100%;max-height:85vh;border-radius:10px}
+#modal button{position:absolute;top:16px;right:16px}
+</style>
+<div id="toast"></div>
+<div id="modal"><video id="mv" controls></video><button id="mClose">Close</button></div>
+<video id="vid" playsinline muted hidden></video>
+
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dayOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const tOf=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const CLAIMS=['Pending','Claim raised','Approved','Rejected','Not needed'];
+const BAD=['WRONG','DAMAGED','MISSING'];
+
+/* ---------- storage (IndexedDB) ---------- */
+let db;
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('aestmo_returns',2);
+  r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);
+    if(!has('recs')){const s=d.createObjectStore('recs',{keyPath:'id'});s.createIndex('day','day');s.createIndex('code','code')}
+    if(!has('kv'))d.createObjectStore('kv');
+    if(!has('media')){d.createObjectStore('media',{keyPath:'id'}).createIndex('day','day')}
+    if(!has('awb'))d.createObjectStore('awb',{keyPath:'code'})};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(st,m='readonly')=>db.transaction(st,m).objectStore(st);
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const kvGet=k=>req(tx('kv').get(k));
+const kvSet=(k,v)=>req(tx('kv','readwrite').put(v,k));
+const putRec=r=>req(tx('recs','readwrite').put(r));
+const recsOfDay=d=>req(tx('recs').index('day').getAll(d));
+const recsOfCode=c=>req(tx('recs').index('code').getAll(c));
+const allRecs=()=>req(tx('recs').getAll());
+
+/* ---------- ui helpers ---------- */
+let toastT;
+function toast(m,c=''){const t=$('#toast');t.textContent=m;t.className=c;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',c==='r'?4000:2200)}
+let ac;
+function beep(f=880,ms=120,n=1){try{ac=ac||new AudioContext();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+i*(ms/1000+.06);g.gain.setValueAtTime(.2,s);o.start(s);o.stop(s+ms/1000)}}catch(e){}}
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));if(b.dataset.v==='rep')renderRep()});
+
+/* ---------- settings ---------- */
+const PLATS=['Flipkart','Amazon','Meesho'];
+let S={accs:{Flipkart:'Aestmo,AERTOXX,AelVouX',Amazon:'Aestmo,AelVouX',Meesho:'Aestmo'},curP:'Flipkart',curA:{},staff:'',cam:'',res:'1280x720',keepOk:false,warn:120};
+const RULES={
+ Flipkart:'Hold the return label to camera — tracking ID and order details readable\nShow the sealed packet on all sides before opening\nOpen in ONE continuous take — do not stop or cut\nShow the product, its barcode/sticker and what is wrong',
+ Amazon:'Hold the return label to camera — AWB and Order ID readable\nShow the sealed packet on all sides before opening\nOpen in ONE continuous take — do not stop or cut\nShow the product barcode and the wrong/damaged item clearly',
+ Meesho:'Show ALL sides of the sealed packet (outer condition)\nKeep label, AWB, Order ID and courier barcode readable\nOpen in ONE continuous take — do not stop or cut\nShow the product from all sides\nLabel + product photos are taken automatically (needed for claim)'};
+S.rules={...RULES};S.photos={Flipkart:true,Amazon:true,Meesho:true};S.prefix={Flipkart:'FMPR,FMPP',Amazon:'',Meesho:''};
+function fillRules(){$('#rulesBox').innerHTML=PLATS.map(p=>`<div><label class="f" for="r-${p}"><span class="pf pf-${p}">${p}</span> checklist</label>
+  <textarea id="r-${p}" data-rp="${p}" rows="8" style="width:100%;font:inherit;font-size:14px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card)">${esc(S.rules[p])}</textarea>
+  <label class="f"><input type="checkbox" data-ph="${p}" ${S.photos[p]?'checked':''} style="min-height:auto;width:auto"> Auto photos for ${p} claims</label></div>`).join('')}
+function showCk(){$('#ckHead').textContent=S.curP+' claim video checklist';$('#ck').innerHTML=(S.rules[S.curP]||'').split('\n').filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join('');$('.ck').classList.toggle('live',!!cur)}
+$('#rulesBox').addEventListener('change',e=>{const t=e.target;if(t.dataset.rp)S.rules[t.dataset.rp]=t.value;if(t.dataset.ph)S.photos[t.dataset.ph]=t.checked;saveS();showCk()});
+$('#rulesReset').onclick=()=>{S.rules={...RULES};fillRules();showCk();saveS();toast('Rules reset','g')};
+const accsOf=p=>(S.accs[p]||'').split(',').map(s=>s.trim()).filter(Boolean);
+function fillAcc(){
+  $('#plat').innerHTML=PLATS.map(p=>`<button data-p="${p}" class="${p===S.curP?'on':''}">${p}</button>`).join('');
+  const l=accsOf(S.curP);if(!l.includes(S.curA[S.curP]))S.curA[S.curP]=l[0]||'';
+  $('#acc').innerHTML=l.map(a=>`<option${a===S.curA[S.curP]?' selected':''}>${esc(a)}</option>`).join('');
+  const fp=$('#fPlat').value,fl=fp?accsOf(fp):PLATS.flatMap(accsOf),fv=$('#fAcc').value;
+  $('#fAcc').innerHTML='<option value="">All accounts</option>'+[...new Set(fl)].map(a=>`<option${a===fv?' selected':''}>${esc(a)}</option>`).join('');showCk()}
+const saveS=()=>kvSet('settings',S);
+$('#plat').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(cur)return toast('Finish the current packet before switching platform','r');S.curP=b.dataset.p;fillAcc();saveS();toast(S.curP+' · '+S.curA[S.curP])};
+$('#acc').onchange=e=>{S.curA[S.curP]=e.target.value;saveS()};
+$('#staff').onchange=e=>{S.staff=e.target.value.trim();saveS()};
+$$('[data-pl]').forEach(i=>i.onchange=()=>{S.accs[i.dataset.pl]=i.value;fillAcc();saveS()});
+$('#keepOk').onchange=e=>{S.keepOk=e.target.checked;saveS()};
+$('#warnSec').onchange=e=>{S.warn=+e.target.value||120;saveS()};
+$('#resSel').onchange=e=>{S.res=e.target.value;saveS()};
+$('#camSel').onchange=e=>{S.cam=e.target.value;saveS()};
+$('#fClaim').innerHTML='<option value="">Any</option>'+CLAIMS.map(c=>`<option>${c}</option>`).join('');
+
+/* ---------- folder (desktop app: saves straight to disk) ---------- */
+let dir=null;
+async function setDir(p){dir=p?{name:p.split(/[\\/]/).pop(),path:p}:null;if(dir)await aestmo.exists(p);showDir()}
+function showDir(){$('#dirName').textContent=dir?dir.path:'No folder';$('#dirRe').hidden=!dir;const c=$('#chDir');c.textContent=dir?'Folder: '+dir.name:'Folder: not set';c.className='chip '+(dir?'g':'r')}
+$('#dirPick').onclick=async()=>{const p=await aestmo.pickFolder();if(p){await kvSet('dirPath',p);await setDir(p);toast('Folder set','g')}};
+$('#dirRe').textContent='Open folder';$('#dirRe').onclick=()=>dir&&aestmo.openFolder(dir.path,[]);
+$('#chDir').style.cursor='pointer';$('#chDir').title='Open the videos folder';$('#chDir').onclick=()=>dir&&aestmo.openFolder(dir.path,[]);
+async function writeFile(blob,parts,name){if(!dir)return '';try{await aestmo.write(dir.path,parts,name,await blob.arrayBuffer());return 'folder'}catch(e){toast('Could not save file: '+e.message,'r');return ''}}
+const readFolderFile=async(parts,name)=>new Blob([await aestmo.read(dir.path,[...parts,name])]);
+
+/* ---------- camera + burned-in overlay ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d'),vid=$('#vid');let stream=null;
+async function listCams(){try{const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput');
+  $('#camSel').innerHTML=d.map((c,i)=>`<option value="${esc(c.deviceId)}"${c.deviceId===S.cam?' selected':''}>${esc(c.label||'Camera '+(i+1))}</option>`).join('')||'<option value="">No camera found</option>'}catch(e){}}
+async function camOn(){try{if(stream)stream.getTracks().forEach(t=>t.stop());const [w,h]=S.res.split('x').map(Number);
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:S.cam?{exact:S.cam}:undefined,width:{ideal:w},height:{ideal:h},frameRate:{ideal:25}}});
+  vid.srcObject=stream;await vid.play();cv.width=w;cv.height=h;$('#chCam').textContent='Camera: on';$('#chCam').className='chip g';await listCams();
+  }catch(e){$('#chCam').textContent='Camera: blocked';$('#chCam').className='chip r';toast('Camera not available: '+e.message,'r')}}
+$('#camOn').onclick=async()=>{await camOn();if(stream)toast('Camera started','g')};
+function draw(){const W=cv.width,H=cv.height;cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+  if(stream&&vid.videoWidth){const r=Math.max(W/vid.videoWidth,H/vid.videoHeight),vw=vid.videoWidth*r,vh=vid.videoHeight*r;cx.drawImage(vid,(W-vw)/2,(H-vh)/2,vw,vh)}
+  else{cx.fillStyle='#777';cx.font=`${H/22}px Geist,Arial`;cx.textAlign='center';cx.fillText('Camera off — open Setup and press Start camera',W/2,H/2);cx.textAlign='left'}
+  const n=new Date(),bh=H/11,fs=bh*.42;cx.fillStyle='rgba(0,0,0,.72)';cx.fillRect(0,H-bh,W,bh);
+  cx.font=`600 ${fs}px Geist,Arial`;cx.textBaseline='middle';const y=H-bh/2;
+  const left=cur?`${cur.code}  ·  ${cur.plat} ${cur.acc}`:`WAITING FOR SCAN  ·  ${S.curP} ${S.curA[S.curP]||''}`;cx.fillStyle=cur?'#fff':'#aaa';cx.fillText(left,bh*.6+(cur?fs:0),y);
+  if(cur){cx.fillStyle=(n/500|0)%2?'#ff2d2d':'#801010';cx.beginPath();cx.arc(bh*.55,y,fs*.38,0,7);cx.fill()}
+  const right=`${pad(n.getDate())}-${pad(n.getMonth()+1)}-${n.getFullYear()} ${tOf(n)}${S.staff?'  ·  '+S.staff:''}`;
+  cx.fillStyle='#fff';cx.textAlign='right';cx.fillText(right,W-bh*.4,y);cx.textAlign='left';
+  cx.font=`700 ${fs*.8}px Geist,Arial`;cx.fillStyle='rgba(255,255,255,.85)';cx.fillText('AESTMO RETURNS',bh*.4,bh*.6);
+  requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+/* ---------- recording ---------- */
+let cur=null,rec=null,chunks=[],tick;
+const MIME=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+const EXT=MIME.startsWith('video/mp4')?'mp4':'webm';
+async function detect(code){const k=code.toUpperCase();
+  try{const m=await req(tx('awb').get(k));if(m)return {...m,how:'file'}}catch(e){}
+  for(const p of PLATS)for(const pre of (S.prefix[p]||'').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean))
+    if(k.startsWith(pre))return {platform:p,account:'',how:'rule'};
+  return null}
+async function onScan(code){code=code.trim().replace(/\s+/g,'');if(code.length<4)return;
+  if(cur){if(code===cur.code)return;beep(220,250,2);return toast('Mark the current packet first (or press Esc to cancel)','r')}
+  if(!stream){await camOn();if(!stream)return}
+  const prev=(await recsOfCode(code));
+  if(prev.length){beep(330,200,2);toast(`Already scanned on ${prev[0].day} ${prev[0].time} as ${prev[0].result}`,'r')}else beep(1200,90);
+  const det=await detect(code);
+  if(det){S.curP=det.platform;if(det.account&&accsOf(det.platform).includes(det.account))S.curA[det.platform]=det.account;fillAcc();saveS()}
+  else{beep(440,300);toast(`Platform not detected — recording as ${S.curP}. Check it's right!`,'r')}
+  cur={code,start:new Date(),plat:S.curP,acc:S.curA[S.curP]||'',staff:S.staff,snaps:[],orderId:det?.orderId||'',sku:det?.sku||'',how:det?.how||'manual'};chunks=[];
+  const me=cur;if(S.photos[cur.plat])setTimeout(()=>{if(cur===me)snap('label')},2000);
+  rec=new MediaRecorder(cv.captureStream(25),MIME?{mimeType:MIME,videoBitsPerSecond:S.res==='1920x1080'?3e6:S.res==='854x480'?8e5:1.5e6}:undefined);
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.start(1000);
+  setPk();tick=setInterval(setPk,500)}
+function stopRec(){return new Promise(ok=>{if(!rec||rec.state==='inactive')return ok(null);rec.onstop=()=>ok(new Blob(chunks,{type:MIME||'video/webm'}));rec.stop()})}
+function snap(tag){if(!cur)return;const c=cur;return new Promise(ok=>cv.toBlob(b=>{if(b)c.snaps.push({tag,b});if(tag==='photo'){beep(1500,50);toast('Photo taken')}ok()},'image/jpeg',.9))}
+async function mark(result){if(!cur)return;const claim=BAD.includes(result);if(claim&&S.photos[cur.plat])await snap('product');
+  const c=cur;cur=null;clearInterval(tick);const blob=await stopRec();rec=null;
+  const end=new Date(),day=dayOf(c.start),dur=Math.round((end-c.start)/1000);
+  const r={id:c.start.getTime()+'_'+c.code,day,time:tOf(c.start),code:c.code,orderId:c.orderId,sku:c.sku,detect:c.how,platform:c.plat,account:c.acc,staff:c.staff,result,dur,file:'',path:'',photos:0,saved:'',note:'',claim:claim?'Pending':'Not needed',claimId:''};
+  if(blob&&(claim||S.keepOk)){const base=`${c.plat}_${c.acc.replace(/[^\w-]/g,'')}_${c.code.replace(/[^\w-]/g,'')}_${result}_${day}_${tOf(c.start).replace(/:/g,'')}`;
+    r.path=`${day}/${c.plat}`;r.file=`${base}.${EXT}`;r.saved=await writeFile(blob,[day,c.plat],r.file);const media=[{name:r.file,blob}];
+    if(claim){let n=0;for(const s of c.snaps){n++;const nm=`${base}_${s.tag==='photo'?'photo'+n:s.tag}.jpg`;media.push({name:nm,blob:s.b});await writeFile(s.b,[day,c.plat],nm)}r.photos=n}
+    try{await req(tx('media','readwrite').put({id:r.id,day,files:media}))}catch(e){}}
+  await putRec(r);setPk();refreshSide();
+  if(result==='OK'){beep(1000,80);toast('OK — next packet','g')}else{beep(600,150,2);toast(`${result} saved: ${r.file}`,'r')}}
+async function cancel(){if(!cur)return;cur=null;clearInterval(tick);await stopRec();rec=null;setPk();toast('Cancelled — nothing saved')}
+function setPk(){const live=!!cur;$('#pk').classList.toggle('live',live);$$('.res button').forEach(b=>b.disabled=!live);$('#cancel').disabled=!live;$('#snap').disabled=!live;$('.ck').classList.toggle('live',live);
+  if(!live){$('#pkHead').textContent='Waiting for scan…';$('#pkId').textContent='—';$('#pkT').textContent='';return}
+  const s=Math.round((Date.now()-cur.start)/1000);$('#pkHead').innerHTML='<span class="dot"></span>Recording · '+esc(cur.plat+' '+cur.acc)+(cur.how==='manual'?' <b style="color:var(--bad)">(not detected)</b>':cur.how==='file'?' ✓'+(cur.orderId?' · Order '+esc(cur.orderId):''):' (by prefix)');$('#pkId').textContent=cur.code;
+  $('#pkT').textContent=`${pad(s/60|0)}:${pad(s%60)}`;$('#pkT').style.color=s>S.warn?'var(--bad)':''}
+$$('.res button').forEach(b=>b.onclick=()=>mark(b.dataset.r));
+$('#cancel').onclick=cancel;$('#snap').onclick=()=>snap('photo');
+$('#manual').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value;e.target.value='';e.target.blur();onScan(v)}});
+
+/* USB scanner = fast keyboard ending in Enter. A single 1-4 key with a pause = result shortcut. */
+let buf='',bufT;
+document.addEventListener('keydown',e=>{const t=e.target;if(t.matches('input,select,textarea'))return;
+  if(!$('#v-rec').classList.contains('on'))return;
+  if(e.key==='Escape'){cancel();return}
+  if(e.key==='Enter'){clearTimeout(bufT);const v=buf;buf='';if(v)onScan(v);e.preventDefault();return}
+  if(e.key.length===1){buf+=e.key;clearTimeout(bufT);bufT=setTimeout(()=>{if(buf.length===1&&cur&&'1234'.includes(buf))mark(['OK','WRONG','DAMAGED','MISSING'][+buf-1]);else if(buf==='5'&&cur)snap('photo');buf=''},300)}});
+
+async function refreshSide(){const l=(await recsOfDay(dayOf(new Date()))).sort((a,b)=>b.id.localeCompare(a.id));
+  $('#cAll').textContent=l.length;$('#cOk').textContent=l.filter(r=>r.result==='OK').length;
+  $('#cBad').textContent=l.filter(r=>BAD.includes(r.result)).length;$('#cPend').textContent=l.filter(r=>r.claim==='Pending').length;
+  $('#last').innerHTML=l.slice(0,15).map(r=>`<li><span>${esc(r.time)} <span class="pf pf-${esc(r.platform)}">${esc((r.platform||'')[0])}</span> <b>${esc(r.code)}</b></span><span class="tag t-${esc(r.result)}">${esc(r.result)}</span></li>`).join('')||'<li class="mute">No packets yet today</li>'}
+
+/* ---------- report ---------- */
+let shown=[];
+async function renderRep(){const d=$('#fDay').value||dayOf(new Date()),fr=$('#fRes').value,fp=$('#fPlat').value,fa=$('#fAcc').value,fc=$('#fClaim').value,q=$('#fQ').value.trim().toLowerCase();
+  const all=(await recsOfDay(d)).filter(r=>!fp||r.platform===fp).sort((a,b)=>a.id.localeCompare(b.id));
+  shown=all.filter(r=>(fr==='CLAIM'?BAD.includes(r.result):!fr||r.result===fr)&&(!fa||r.account===fa)&&(!fc||r.claim===fc)&&(!q||r.code.toLowerCase().includes(q)));
+  const c=k=>all.filter(r=>r.result===k).length;
+  $('#sum').innerHTML=[['Scanned',all.length],['OK',c('OK')],['Wrong',c('WRONG')],['Damaged',c('DAMAGED')],['Missing',c('MISSING')],['Claims pending',all.filter(r=>r.claim==='Pending').length]].map(([a,b])=>`<div><b>${b}</b><span class="mute">${a}</span></div>`).join('')
+    +(fp?'':PLATS.map(p=>{const l=all.filter(r=>r.platform===p);return `<div><span class="pf pf-${p}">${p}</span><b>${l.filter(r=>BAD.includes(r.result)).length} <small class="mute" style="font-size:13px;font-weight:400">claims / ${l.length} scanned</small></b></div>`}).join(''));
+  $('#tb').innerHTML=shown.map((r,i)=>`<tr data-i="${i}"><td>${esc(r.time)}</td><td><span class="pf pf-${esc(r.platform)}">${esc(r.platform)}</span></td><td>${esc(r.account)}</td><td><b>${esc(r.code)}</b></td>
+    <td><select data-k="result">${['OK',...BAD].map(x=>`<option${x===r.result?' selected':''}>${x}</option>`).join('')}</select></td><td>${esc(r.staff)}</td>
+    <td>${r.file?`<button data-play style="min-height:34px;padding:4px 10px">▶ Play</button> <span class="mute" style="font-size:12px">${esc(r.saved==='folder'?(r.path||r.day)+'/':'Downloads/')}${esc(r.file)}${r.photos?` + ${r.photos} photo${r.photos>1?'s':''}`:''}</span>`:'<span class="mute">—</span>'}</td>
+    <td><input data-k="note" value="${esc(r.note)}" placeholder="e.g. got iPhone 13 cover"></td>
+    <td><select data-k="claim">${CLAIMS.map(x=>`<option${x===r.claim?' selected':''}>${x}</option>`).join('')}</select></td>
+    <td><input data-k="claimId" value="${esc(r.claimId)}" placeholder="Ticket ID"></td><td><button data-copy style="min-height:34px;padding:4px 10px">Copy ID</button></td></tr>`).join('')
+    ||'<tr><td colspan="11" class="mute" style="padding:24px">No packets for this filter.</td></tr>'}
+['#fDay','#fRes','#fAcc','#fClaim'].forEach(s=>$(s).onchange=renderRep);$('#fPlat').onchange=()=>{fillAcc();renderRep()};$('#fQ').oninput=renderRep;
+$('#tb').addEventListener('change',async e=>{const k=e.target.dataset.k;if(!k)return;const r=shown[+e.target.closest('tr').dataset.i];r[k]=e.target.value;
+  if(k==='result')r.claim=BAD.includes(r.result)?(r.claim==='Not needed'?'Pending':r.claim):'Not needed';
+  if(k==='claimId'&&r.claimId&&r.claim==='Pending')r.claim='Claim raised';await putRec(r);if(k!=='note')renderRep();refreshSide()});
+$('#tb').addEventListener('click',async e=>{const tr=e.target.closest('tr');if(!tr)return;const r=shown[+tr.dataset.i];
+  if(e.target.matches('[data-copy]')){try{await navigator.clipboard.writeText(r.code);toast('Copied '+r.code,'g')}catch(x){}}
+  if(e.target.matches('[data-play]')){if(!dir)return;
+    try{const f=await readFolderFile((r.path||r.day).split('/'),r.file);$('#mv').src=URL.createObjectURL(f);$('#modal').style.display='flex';$('#mv').play()}catch(x){toast('Video file not found in folder','r')}}});
+$('#mClose').onclick=()=>{$('#mv').pause();$('#modal').style.display='none'};
+$('#allRaised').onclick=async()=>{let n=0;for(const r of shown)if(r.claim==='Pending'){r.claim='Claim raised';await putRec(r);n++}renderRep();refreshSide();toast(n+' marked as Claim raised','g')};
+const rowsOut=l=>l.map(r=>({Date:r.day,Time:r.time,Platform:r.platform,Account:r.account,'Scanned ID (AWB / Return ID)':r.code,'Order ID':r.orderId||'',SKU:r.sku||'',Result:r.result,Staff:r.staff,'Duration (s)':r.dur,'Video file':r.file?(r.saved==='folder'?(r.path||r.day)+'/':'')+r.file:'',Photos:r.photos||0,Note:r.note,'Claim status':r.claim,'Claim ID':r.claimId}));
+$('#xl').onclick=async()=>{const d=$('#fDay').value||dayOf(new Date()),data=rowsOut(shown);if(!data.length)return toast('Nothing to export','r');
+  const name=`Returns_${$('#fPlat').value?$('#fPlat').value+'_':''}${$('#fRes').value==='CLAIM'?'Claims_':''}${d}`;
+  if(window.XLSX){const wb=XLSX.utils.book_new();
+    const add=(rows,nm)=>{const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=Object.keys(rows[0]).map(k=>({wch:Math.max(k.length,...rows.map(r=>String(r[k]).length))+2}));XLSX.utils.book_append_sheet(wb,ws,nm)};
+    add(data,'All');PLATS.forEach(p=>{const l=data.filter(r=>r.Platform===p);if(l.length&&!$('#fPlat').value)add(l,p)});const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+    await writeFile(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),[d],name+'.xlsx')}
+  else{const k=Object.keys(data[0]),csv=[k,...data.map(r=>k.map(x=>r[x]))].map(a=>a.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');await writeFile(new Blob(['\ufeff'+csv],{type:'text/csv'}),[d],name+'.csv')}
+  toast(dir?`Saved to ${dir.name}/${d}/`:'Downloaded','g')};
+$('#bk').onclick=async()=>{const d=dayOf(new Date());await writeFile(new Blob([JSON.stringify(await allRecs())],{type:'application/json'}),[d],`Returns_backup_${d}.json`);toast('Backup saved','g')};
+
+/* ---------- auto-detect setup ---------- */
+function fillPre(){$('#preBox').innerHTML=PLATS.map(p=>`<div style="margin-bottom:8px"><label class="f" for="pre-${p}"><span class="pf pf-${p}">${p}</span></label><input id="pre-${p}" data-pre="${p}" value="${esc(S.prefix[p])}" style="width:100%" placeholder="e.g. FMPR"></div>`).join('')}
+$('#preBox').addEventListener('change',e=>{const p=e.target.dataset.pre;if(p){S.prefix[p]=e.target.value.toUpperCase();e.target.value=S.prefix[p];saveS()}});
+function fillImp(){const v=$('#impP').value||'Flipkart';$('#impP').innerHTML=PLATS.map(p=>`<option${p===v?' selected':''}>${p}</option>`).join('');$('#impA').innerHTML=accsOf(v).map(a=>`<option>${esc(a)}</option>`).join('')}
+$('#impP').onchange=fillImp;
+async function impCount(){try{const n=await req(tx('awb').count());$('#impInfo').textContent=n?`${n} tracking IDs stored for auto-detect.`:'No returns files imported yet.'}catch(e){}}
+let impRows=[];
+$('#impF').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!window.XLSX)return toast('Excel library missing — reinstall the app','r');
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];impRows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false});
+  if(!impRows.length)return toast('No rows found in this file','r');const cols=Object.keys(impRows[0]);
+  const pick=(re,skip)=>cols.find(c=>re.test(c)&&!(skip&&skip.test(c)))||'';
+  const opt=(sel,v,blank)=>$(sel).innerHTML=(blank?'<option value="">— none —</option>':'')+cols.map(c=>`<option${c===v?' selected':''}>${esc(c)}</option>`).join('');
+  opt('#cTrk',pick(/return.*(tracking|awb)|reverse.*(tracking|awb)/i)||pick(/tracking|awb|waybill/i));
+  opt('#cOrd',pick(/order.?id/i,/item|sub/i)||pick(/order/i),true);opt('#cSku',pick(/sku/i),true);
+  $('#impCols').hidden=false;$('#impInfo').textContent=`${impRows.length} rows read. Check the columns, then press Import.`};
+$('#impGo').onclick=async()=>{const t=$('#cTrk').value,o=$('#cOrd').value,k=$('#cSku').value,platform=$('#impP').value,account=$('#impA').value,added=dayOf(new Date());let n=0;
+  const st=tx('awb','readwrite');for(const r of impRows){const code=String(r[t]||'').trim().replace(/\s+/g,'').toUpperCase();if(code.length<4)continue;
+    st.put({code,platform,account,orderId:o?String(r[o]).trim():'',sku:k?String(r[k]).trim():'',added});n++}
+  await new Promise(ok=>st.transaction.oncomplete=ok);impRows=[];$('#impCols').hidden=true;$('#impF').value='';toast(`${n} IDs imported for ${platform} ${account}`,'g');impCount()};
+$('#impClear').onclick=async()=>{await req(tx('awb','readwrite').clear());impCount();toast('Imported IDs cleared')};
+async function purge(){const cut=dayOf(new Date(Date.now()-8*864e5)),cut2=dayOf(new Date(Date.now()-60*864e5));
+  try{const st=tx('media','readwrite');st.index('day').openCursor(IDBKeyRange.upperBound(cut,true)).onsuccess=e=>{const c=e.target.result;if(c){c.delete();c.continue()}}}catch(e){}
+  try{const st=tx('awb','readwrite');st.openCursor().onsuccess=e=>{const c=e.target.result;if(c){if(c.value.added<cut2)c.delete();c.continue()}}}catch(e){}}
+
+/* ---------- ZIP of a date ---------- */
+$('#zip').onclick=async()=>{if(!window.JSZip)return toast('ZIP library missing — reinstall the app','r');
+  const d=$('#fDay').value||dayOf(new Date()),fp=$('#fPlat').value;
+  const recs=(await recsOfDay(d)).filter(r=>r.file&&(!fp||r.platform===fp));if(!recs.length)return toast('No saved videos for this date','r');
+  toast('Building ZIP… please wait');const z=new JSZip(),root=`Returns_${d}`;let n=0,miss=0;
+  for(const r of recs){const folder=`${root}/${r.platform}/${r.account||'Account'}/`;let files=null;
+    try{const m=await req(tx('media').get(r.id));if(m)files=m.files}catch(e){}
+    if(!files&&dir){files=[];try{const parts=(r.path||r.day).split('/'),base=r.file.replace(/\.\w+$/,'');for(const nm of await aestmo.list(dir.path,parts))if(nm.startsWith(base))files.push({name:nm,blob:await readFolderFile(parts,nm)})}catch(e){}}
+    if(!files||!files.length){miss++;continue}
+    for(const f of files){z.file(folder+f.name,f.blob,{compression:'STORE'});n++}}
+  if(window.XLSX){const data=rowsOut(recs.filter(r=>BAD.includes(r.result)));if(data.length){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Claims');z.file(`${root}/Claims_${d}.xlsx`,XLSX.write(wb,{type:'array',bookType:'xlsx'}))}}
+  const blob=await z.generateAsync({type:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${root}${fp?'_'+fp:''}.zip`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),120000);
+  toast(`ZIP ready: ${n} files${miss?` · ${miss} packets not found (older than 7 days or deleted)`:''}`,miss?'r':'g')};
+
+/* ---------- auto-update ---------- */
+let updLater=false;
+function updBar(d){const u=$('#upd');
+  if(d.state==='downloading'){u.hidden=false;u.textContent=`Downloading update ${d.version}…`;$('#updMsg').textContent=u.textContent}
+  else if(d.state==='ready'){$('#updMsg').textContent=`Version ${d.version} is ready to install.`;if(updLater){u.hidden=false;u.textContent=`Update ${d.version} installs when the app closes`;return}
+    u.hidden=false;u.innerHTML=`Update ${esc(d.version)} ready <button id="updNow">Install now</button><button class="l" id="updLater">When I close</button>`;
+    $('#updNow').onclick=async()=>{if(cur)return toast('Finish or cancel the current packet first','r');u.textContent='Installing… the app will reopen';await aestmo.installUpdate()};
+    $('#updLater').onclick=()=>{updLater=true;updBar(d)}}
+  else if(d.state==='none'){$('#updMsg').textContent=`You have the latest version (${d.version}).`}
+  else if(d.state==='error'){$('#updMsg').textContent='Could not check for update: '+d.message+'. Check the internet and try again.'}}
+aestmo.onUpdate(updBar);
+aestmo.version().then(v=>$('#verTxt').textContent='Aestmo Returns Recorder '+v);
+$('#updChk').onclick=()=>{$('#updMsg').textContent='Checking…';aestmo.checkUpdate()};
+
+/* ---------- start ---------- */
+(async()=>{db=await idb();const old=await kvGet('settings')||{};if(old.accs){if(/^Amazon 1/.test(old.accs.Amazon))delete old.accs.Amazon;if(/^Meesho 1/.test(old.accs.Meesho))delete old.accs.Meesho}S={...S,...old,accs:{...S.accs,...(old.accs||{})},curA:old.curA||{}};
+  if(old.acc&&!old.accs){S.accs.Flipkart=old.acc;S.curA.Flipkart=old.cur}delete S.acc;delete S.cur;
+  S.rules={...RULES,...(old.rules||{})};S.photos={Flipkart:true,Amazon:true,Meesho:true,...(old.photos||{})};S.prefix={Flipkart:'FMPR,FMPP',Amazon:'',Meesho:'',...(old.prefix||{})};fillPre();fillImp();fillRules();fillAcc();$('#staff').value=S.staff;PLATS.forEach(p=>$('#acc-'+p).value=S.accs[p]);$('#keepOk').checked=S.keepOk;$('#warnSec').value=S.warn;$('#resSel').value=S.res;$('#fDay').value=dayOf(new Date());
+  if(!MIME)toast('Video recording is not supported on this PC','r');
+  try{await setDir(await kvGet('dirPath')||await aestmo.defaultFolder())}catch(e){showDir()}
+  await listCams();await camOn();refreshSide();purge();impCount()})();
+window.addEventListener('beforeunload',e=>{if(cur){e.preventDefault();e.returnValue=''}});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "name": "aestmo-returns-recorder",
+  "productName": "Aestmo Returns Recorder",
+  "version": "1.1.0",
+  "description": "Aestmo return packet recording and claims",
+  "author": "Aestmo",
+  "main": "main.js",
+  "scripts": {
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "in.aestmo.returnsrecorder",
+    "productName": "Aestmo Returns Recorder",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Aestmo Returns Recorder",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "Aestmo-Returns-Recorder-Setup-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "pe-library": "^1.0.1",
+    "resedit": "^2.0.3"
+  }
+}
