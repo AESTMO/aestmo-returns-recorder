@@ -94,8 +94,8 @@ label.f{display:block;font-size:11.5px;font-weight:700;letter-spacing:.02em;colo
 .mon i:nth-of-type(2){top:16px;right:16px;border-left:0;border-bottom:0;border-top-right-radius:10px}
 .mon i:nth-of-type(3){bottom:16px;left:16px;border-right:0;border-top:0;border-bottom-left-radius:10px;display:none}
 .mon i:nth-of-type(4){bottom:16px;right:16px;border-left:0;border-top:0;border-bottom-right-radius:10px;display:none}
-.rec:has(#pk.live) .mon{border-color:rgba(239,68,68,.7);box-shadow:0 0 0 4px rgba(239,68,68,.15),0 0 60px rgba(239,68,68,.25),0 30px 60px rgba(0,0,0,.55)}
-.rec:has(#pk.live) .mon i{border-color:#ff4d4d}
+.isrec .mon{border-color:rgba(239,68,68,.7);box-shadow:0 0 0 4px rgba(239,68,68,.15),0 0 60px rgba(239,68,68,.25),0 30px 60px rgba(0,0,0,.55)}
+.isrec .mon i{border-color:#ff4d4d}
 #ph{position:absolute;left:0;right:0;top:14px;display:flex;justify-content:center;pointer-events:none}
 #ph[hidden]{display:none}
 .phc{pointer-events:auto;background:rgba(10,12,16,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,176,46,.5);border-radius:18px;padding:10px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);min-width:min(460px,90%)}
@@ -175,7 +175,7 @@ label.f{display:block;font-size:11.5px;font-weight:700;letter-spacing:.02em;colo
           <div class="phth" id="phThumbs"></div>
         </div></div>
         <div id="flash"></div></div>
-      <div class="hint"><span><b>SCAN</b>start recording</span><span><b>1</b>OK</span><span><b>2</b>Wrong</span><span><b>3</b>Damaged</span><span><b>4</b>Missing</span><span><b>SPACE</b>Claim photo</span><span><b>5</b>Extra photo</span><span><b>ESC</b>Cancel</span></div>
+      <div class="hint"><span><b>SCAN</b>new packet</span><span><b>SPACE</b>photo</span><span><b>1</b>OK</span><span><b>2</b>Wrong</span><span><b>3</b>Damaged</span><span><b>4</b>Missing</span><span><b>5</b>Extra photo</span><span><b>ESC</b>Cancel</span></div>
       <div class="below">
         <div class="cnt"><div><b id="cAll">0</b><span>Scanned today</span></div><div><b id="cOk">0</b><span>OK</span></div><div><b id="cBad">0</b><span>Claims</span></div><div><b id="cPend">0</b><span>Claim pending</span></div></div>
         <div class="box"><label class="f">TODAY'S LAST PACKETS</label><ul class="last" id="last"></ul></div>
@@ -194,10 +194,10 @@ label.f{display:block;font-size:11.5px;font-weight:700;letter-spacing:.02em;colo
         <div class="t" id="pkT"></div>
       </div>
       <div class="res">
-        <button class="b-ok" data-r="OK" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>OK</b><small>Video deleted</small></span><kbd>1</kbd></button>
-        <button class="b-wr" data-r="WRONG" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span><b>WRONG</b><small>3 photos + video</small></span><kbd>2</kbd></button>
-        <button class="b-dm" data-r="DAMAGED" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><span><b>DAMAGED</b><small>3 photos + video</small></span><kbd>3</kbd></button>
-        <button class="b-ms" data-r="MISSING" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg></span><span><b>MISSING</b><small>3 photos + video</small></span><kbd>4</kbd></button>
+        <button class="b-ok" data-r="OK" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>OK</b><small>Nothing saved</small></span><kbd>1</kbd></button>
+        <button class="b-wr" data-r="WRONG" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span><b>WRONG</b><small>Stop · 2 product photos</small></span><kbd>2</kbd></button>
+        <button class="b-dm" data-r="DAMAGED" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><span><b>DAMAGED</b><small>Stop · 2 product photos</small></span><kbd>3</kbd></button>
+        <button class="b-ms" data-r="MISSING" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg></span><span><b>MISSING</b><small>Stop · 2 product photos</small></span><kbd>4</kbd></button>
       </div>
       <div class="duo"><button id="snap" disabled>Extra photo · 5</button><button id="cancel" disabled>Cancel · Esc</button></div>
       <div class="box ck"><label class="f" id="ckHead">Claim video checklist</label><ol id="ck"></ol></div>
@@ -263,7 +263,7 @@ td span.mute{display:inline-block;max-width:230px;overflow:hidden;text-overflow:
     </div>
     <div class="box">
       <h3 data-n="2">Save folder</h3>
-      <p class="mute" style="margin:0;font-size:13px">Videos, photos and Excel files save to <b style="color:var(--ink)">Documents\Aestmo Returns</b> unless you choose another folder. Files are sorted into Date \ Platform subfolders.</p>
+      <p class="mute" style="margin:0;font-size:13px">Videos, photos and Excel files save to <b style="color:var(--ink)">Documents\Aestmo Returns</b> unless you choose another folder. Each claim gets its own folder: Platform \ Date \ Tracking ID (video + label + 2 product photos). Excel files go to Reports \ Date.</p>
       <div id="dirName" class="mute" style="font-family:var(--mono);font-size:12.5px;word-break:break-all">No folder chosen</div>
       <div class="duo"><button class="pri" id="dirPick">Choose folder</button><button id="dirRe" hidden>Open folder</button></div>
     </div>
@@ -280,7 +280,7 @@ td span.mute{display:inline-block;max-width:230px;overflow:hidden;text-overflow:
     </div>
     <div class="box" style="grid-column:1/-1">
       <h3 data-n="4">Claim rules per platform</h3>
-      <p class="mute" style="margin:0;font-size:13px">This checklist shows to staff while recording. Edit it whenever a platform changes its claim video rules (one step per line). When Wrong / Damaged / Missing is pressed, the app asks for 3 photos one by one: the LABEL (packet ID) and 2 PRODUCT photos. Press Space for each photo. Every photo has the packet ID, date and time printed on it.</p>
+      <p class="mute" style="margin:0;font-size:13px">This checklist shows to staff while recording. Edit it whenever a platform changes its claim video rules (one step per line). Flow: scan → LABEL photo (Space) → recording starts → press Wrong / Damaged / Missing to stop → 2 PRODUCT photos (Space). Every photo has the packet ID, date and time printed on it. Turn it off for a platform to record straight after the scan.</p>
       <div class="set" id="rulesBox"></div>
       <button id="rulesReset">Reset rules to default</button>
     </div>
@@ -368,7 +368,7 @@ const RULES={
 S.rules={...RULES};S.photos={Flipkart:true,Amazon:true,Meesho:true};S.prefix={Flipkart:'FMPR,FMPP',Amazon:'',Meesho:''};
 function fillRules(){$('#rulesBox').innerHTML=PLATS.map(p=>`<div><label class="f" for="r-${p}"><span class="pf pf-${p}">${p}</span> checklist</label>
   <textarea id="r-${p}" data-rp="${p}" rows="8" style="width:100%;font:inherit;font-size:14px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card)">${esc(S.rules[p])}</textarea>
-  <label class="f"><input type="checkbox" data-ph="${p}" ${S.photos[p]?'checked':''} style="min-height:auto;width:auto"> Claim photos for ${p} (label + 2 product)</label></div>`).join('')}
+  <label class="f"><input type="checkbox" data-ph="${p}" ${S.photos[p]?'checked':''} style="min-height:auto;width:auto"> Label photo + 2 product photos for ${p}</label></div>`).join('')}
 function showCk(){$('#ckHead').textContent=S.curP+' claim video checklist';$('#ck').innerHTML=(S.rules[S.curP]||'').split('\n').filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join('');$('.ck').classList.toggle('live',!!cur)}
 $('#rulesBox').addEventListener('change',e=>{const t=e.target;if(t.dataset.rp)S.rules[t.dataset.rp]=t.value;if(t.dataset.ph)S.photos[t.dataset.ph]=t.checked;saveS();showCk()});
 $('#rulesReset').onclick=()=>{S.rules={...RULES};fillRules();showCk();saveS();toast('Rules reset','g')};
@@ -416,8 +416,8 @@ function draw(){const W=cv.width,H=cv.height;cx.fillStyle='#000';cx.fillRect(0,0
   const n=new Date(),bh=H/10,fs=bh*.36,y=H-bh/2;
   const gr=cx.createLinearGradient(0,H-bh*1.6,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.45,'rgba(0,0,0,.7)');gr.addColorStop(1,'rgba(0,0,0,.88)');cx.fillStyle=gr;cx.fillRect(0,H-bh*1.6,W,bh*1.6);
   cx.textBaseline='middle';let x=bh*.5;
-  if(cur){const on=(n/500|0)%2;cx.fillStyle=on?'#ff3b3b':'#7a1414';cx.beginPath();cx.arc(x+fs*.4,y,fs*.4,0,7);cx.fill();x+=fs*1.3;
-    cx.font=`800 ${fs*.8}px PJS,Arial`;cx.fillStyle='#ff6b6b';cx.fillText('REC',x,y);x+=cx.measureText('REC').width+fs*.7;
+  if(cur){const isRec=cur.phase==='rec',on=(n/500|0)%2;if(isRec){cx.fillStyle=on?'#ff3b3b':'#7a1414';cx.beginPath();cx.arc(x+fs*.4,y,fs*.4,0,7);cx.fill();x+=fs*1.3}
+    const tg=isRec?'REC':'PHOTO';cx.font=`800 ${fs*.8}px PJS,Arial`;cx.fillStyle=isRec?'#ff6b6b':'#ffb02e';cx.fillText(tg,x,y);x+=cx.measureText(tg).width+fs*.7;
     cx.font=`700 ${fs}px JBM,Consolas,monospace`;cx.fillStyle='#fff';cx.fillText(cur.code,x,y);x+=cx.measureText(cur.code).width+fs*.8;
     cx.font=`600 ${fs*.85}px PJS,Arial`;cx.fillStyle='#ffb02e';cx.fillText(`${cur.plat} · ${cur.acc}`,x,y)}
   else{cx.font=`600 ${fs*.85}px PJS,Arial`;cx.fillStyle='rgba(255,255,255,.6)';cx.fillText(`WAITING FOR SCAN  ·  ${S.curP} ${S.curA[S.curP]||''}`,x,y)}
@@ -431,69 +431,89 @@ function draw(){const W=cv.width,H=cv.height;cx.fillStyle='#000';cx.fillRect(0,0
 requestAnimationFrame(draw);
 
 /* ---------- recording ---------- */
+/* Flow per packet: scan → (1) LABEL photo → (2) RECORD opening → result key stops video → (3) 2 PRODUCT photos → saved
+   Folders: <root>/<Platform>/<Date>/<TrackingID>/  (video + label + product1 + product2) */
 let cur=null,rec=null,chunks=[],tick;
 const MIME=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
 const EXT=MIME.startsWith('video/mp4')?'mp4':'webm';
+const photosOn=p=>S.photos[p]!==false;
 async function detect(code){const k=code.toUpperCase();
   try{const m=await req(tx('awb').get(k));if(m)return {...m,how:'file'}}catch(e){}
   for(const p of PLATS)for(const pre of (S.prefix[p]||'').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean))
     if(k.startsWith(pre))return {platform:p,account:'',how:'rule'};
   return null}
 async function onScan(code){code=code.trim().replace(/\s+/g,'');if(code.length<4)return;
-  if(cur){if(code===cur.code)return;beep(220,250,2);return toast('Mark the current packet first (or press Esc to cancel)','r')}
+  if(cur){if(code===cur.code)return;beep(220,250,2);return toast('Finish the current packet first (or press Esc to cancel)','r')}
   if(!stream){await camOn();if(!stream)return}
   const prev=(await recsOfCode(code));
   if(prev.length){beep(330,200,2);toast(`Already scanned on ${prev[0].day} ${prev[0].time} as ${prev[0].result}`,'r')}else beep(1200,90);
   const det=await detect(code);
   if(det){S.curP=det.platform;if(det.account&&accsOf(det.platform).includes(det.account))S.curA[det.platform]=det.account;fillAcc();saveS()}
-  else{beep(440,300);toast(`Platform not detected — recording as ${S.curP}. Check it's right!`,'r')}
-  cur={code,start:new Date(),plat:S.curP,acc:S.curA[S.curP]||'',staff:S.staff,snaps:[],orderId:det?.orderId||'',sku:det?.sku||'',how:det?.how||'manual'};chunks=[];
-  rec=new MediaRecorder(cv.captureStream(25),MIME?{mimeType:MIME,videoBitsPerSecond:S.res==='1920x1080'?3e6:S.res==='854x480'?8e5:1.5e6}:undefined);
-  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.start(1000);
+  else{beep(440,300);toast(`Platform not detected — using ${S.curP}. Check it's right!`,'r')}
+  cur={code,start:new Date(),plat:S.curP,acc:S.curA[S.curP]||'',staff:S.staff,snaps:[],snapP:[],orderId:det?.orderId||'',sku:det?.sku||'',how:det?.how||'manual',phase:'label',step:0,pending:null,blob:null};
+  $('#phThumbs').innerHTML='';
+  if(photosOn(cur.plat))showPh();else startRec();
   setPk();tick=setInterval(setPk,500)}
+function startRec(){if(!cur)return;cur.phase='rec';cur.recStart=new Date();chunks=[];
+  rec=new MediaRecorder(cv.captureStream(25),MIME?{mimeType:MIME,videoBitsPerSecond:S.res==='1920x1080'?3e6:S.res==='854x480'?8e5:1.5e6}:undefined);
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.start(1000);$('#ph').hidden=true;beep(1300,70,2);setPk()}
 function stopRec(){return new Promise(ok=>{if(!rec||rec.state==='inactive')return ok(null);rec.onstop=()=>ok(new Blob(chunks,{type:MIME||'video/webm'}));rec.stop()})}
 function snap(tag){if(!cur)return Promise.resolve(null);const c=cur;const f=$('#flash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60);beep(1500,50);
   const k=document.createElement('canvas');k.width=cv.width;k.height=cv.height;k.getContext('2d').drawImage(cv,0,0);
-  const pr=new Promise(ok=>k.toBlob(b=>{if(b)c.snaps.push({tag,b});ok(b)},'image/jpeg',.9));c.snapP=(c.snapP||[]).concat(pr);
+  const pr=new Promise(ok=>k.toBlob(b=>{if(b)c.snaps.push({tag,b});ok(b)},'image/jpeg',.9));c.snapP.push(pr);
+  pr.then(b=>{if(b&&cur===c&&tag!=='photo'){const im=document.createElement('img');im.src=URL.createObjectURL(b);$('#phThumbs').appendChild(im)}});
   if(tag==='photo')toast('Extra photo taken');return pr}
-/* Claim photos: label (packet ID) + 2 product photos, guided step by step */
-const PSTEPS=[{tag:'label',t:'Show the LABEL',d:'Packet ID / tracking number must be readable'},{tag:'product1',t:'Product photo 1',d:'Show the product clearly — front side'},{tag:'product2',t:'Product photo 2',d:'Show the other side / the damage / what is wrong'}];
-function showPh(){const c=cur,u=$('#ph');if(!c||!c.pending){u.hidden=true;return}u.hidden=false;const i=c.step,st=PSTEPS[i];
-  $('#phSteps').innerHTML=PSTEPS.map((x,j)=>`<span class="${j<i?'done':j===i?'on':''}">${j<i?'✓ ':''}${j===0?'Label':'Product '+j}</span>`).join('');
-  $('#phTitle').textContent=st.t;$('#phDesc').textContent=st.d;$('#phRes').textContent='Marking as '+c.pending;}
-function choose(result){if(!cur)return;
-  if(BAD.includes(result)&&S.photos[cur.plat]!==false){if(!cur.pending){cur.pending=result;cur.step=0;$('#phThumbs').innerHTML='';beep(900,90)}else cur.pending=result;showPh();return}
+const STEPS={label:{t:'Step 1 · LABEL photo',d:'Hold the label to the camera — packet ID / tracking number readable. Recording starts after this photo.'},
+  product1:{t:'Step 3 · Product photo 1',d:'Recording stopped. Show the product clearly — front side.'},
+  product2:{t:'Step 3 · Product photo 2',d:'Show the other side / the damage / what is wrong.'}};
+function phaseKey(){const c=cur;return c.phase==='label'?'label':c.step===0?'product1':'product2'}
+function showPh(){const c=cur,u=$('#ph');if(!c||(c.phase!=='label'&&c.phase!=='photos')){u.hidden=true;return}u.hidden=false;
+  const k=phaseKey(),order=['label','rec','product1','product2'],names={label:'Label',rec:'Video',product1:'Product 1',product2:'Product 2'},at=order.indexOf(k);
+  $('#phSteps').innerHTML=order.map((x,j)=>`<span class="${j<at?'done':j===at?'on':''}">${j<at?'✓ ':''}${names[x]}</span>`).join('');
+  $('#phTitle').textContent=STEPS[k].t;$('#phDesc').textContent=STEPS[k].d;
+  $('#phRes').textContent=c.phase==='label'?'Space = take label photo':'Saving as '+c.pending;
+  $('#phBtn').textContent=c.phase==='label'?'Take label photo · Space':'Take photo · Space'}
+async function choose(result){const c=cur;if(!c)return;const claim=BAD.includes(result);
+  if(c.phase==='label'){if(result==='OK')return mark('OK');beep(220,200);return toast('Take the LABEL photo first (Space)','r')}
+  if(c.phase==='photos'){c.pending=result;showPh();return}
+  if(claim&&photosOn(c.plat)){c.pending=result;c.phase='photos';c.step=0;c.blob=await stopRec();rec=null;beep(900,90);showPh();setPk();return}
   mark(result)}
-async function capture(){const c=cur;if(!c||!c.pending)return;const st=PSTEPS[c.step];
-  snap(st.tag).then(b=>{if(b&&cur===c){const im=document.createElement('img');im.src=URL.createObjectURL(b);$('#phThumbs').appendChild(im)}});
-  c.step++;if(c.step>=PSTEPS.length){const r=c.pending;c.pending=null;$('#ph').hidden=true;await mark(r)}else showPh()}
-function backToRec(){if(cur&&cur.pending){cur.snapP=null;cur.snaps=cur.snaps.filter(s=>s.tag==='photo');cur.pending=null;$('#ph').hidden=true;toast('Back to recording')}}
+async function capture(){const c=cur;if(!c)return;
+  if(c.phase==='label'){snap('label');startRec();return}
+  if(c.phase!=='photos')return;
+  snap(c.step===0?'product1':'product2');c.step++;
+  if(c.step>=2){$('#ph').hidden=true;await mark(c.pending)}else showPh()}
 $('#phBtn').onclick=capture;
-async function mark(result){if(!cur)return;const claim=BAD.includes(result);$('#ph').hidden=true;if(cur.snapP)await Promise.all(cur.snapP);if(!cur)return;
-  const c=cur;cur=null;clearInterval(tick);const blob=await stopRec();rec=null;
-  const end=new Date(),day=dayOf(c.start),dur=Math.round((end-c.start)/1000);
+async function mark(result){if(!cur)return;const claim=BAD.includes(result);$('#ph').hidden=true;
+  const c=cur;cur=null;clearInterval(tick);setPk();await Promise.all(c.snapP);const blob=c.blob||await stopRec();rec=null;
+  const end=new Date(),day=dayOf(c.start),dur=Math.round((end-(c.recStart||c.start))/1000);
   const r={id:c.start.getTime()+'_'+c.code,day,time:tOf(c.start),code:c.code,orderId:c.orderId,sku:c.sku,detect:c.how,platform:c.plat,account:c.acc,staff:c.staff,result,dur,file:'',path:'',photos:0,saved:'',note:'',claim:claim?'Pending':'Not needed',claimId:''};
-  if(blob&&(claim||S.keepOk)){const base=`${c.plat}_${c.acc.replace(/[^\w-]/g,'')}_${c.code.replace(/[^\w-]/g,'')}_${result}_${day}_${tOf(c.start).replace(/:/g,'')}`;
-    r.path=`${day}/${c.plat}`;r.file=`${base}.${EXT}`;r.saved=await writeFile(blob,[day,c.plat],r.file);const media=[{name:r.file,blob}];
-    if(claim){let n=0;for(const s of c.snaps){n++;const nm=`${base}_${s.tag==='photo'?'photo'+n:s.tag}.jpg`;media.push({name:nm,blob:s.b});await writeFile(s.b,[day,c.plat],nm)}r.photos=n}
+  if(claim||S.keepOk){const id=c.code.replace(/[^\w-]/g,'');let folder=id;
+    try{if(dir&&(await aestmo.list(dir.path,[c.plat,day,folder])).length)folder=`${id}_${tOf(c.start).replace(/:/g,'')}`}catch(e){}
+    const parts=[c.plat,day,folder],media=[];r.path=parts.join('/');
+    if(blob){r.file=`${id}_${result}_video.${EXT}`;r.saved=await writeFile(blob,parts,r.file);media.push({name:r.file,blob})}
+    let n=0;for(const s of c.snaps){n++;const nm=`${id}_${s.tag==='photo'?'photo'+n:s.tag}.jpg`;media.push({name:nm,blob:s.b});await writeFile(s.b,parts,nm)}r.photos=n;
+    if(!r.file&&n)r.file=`${id}_label.jpg`;
     try{await req(tx('media','readwrite').put({id:r.id,day,files:media}))}catch(e){}}
   await putRec(r);setPk();refreshSide();
-  if(result==='OK'){beep(1000,80);toast('OK — next packet','g')}else{beep(600,150,2);toast(`${result} saved: ${r.file}`,'r')}}
+  if(result==='OK'){beep(1000,80);toast('OK — next packet','g')}else{beep(600,150,2);toast(`${result} saved in ${c.plat} › ${day} › ${r.path.split('/').pop()}`,'r')}}
 async function cancel(){if(!cur)return;$('#ph').hidden=true;cur=null;clearInterval(tick);await stopRec();rec=null;setPk();toast('Cancelled — nothing saved')}
-function setPk(){const live=!!cur;$('#pk').classList.toggle('live',live);$$('.res button').forEach(b=>b.disabled=!live);$('#cancel').disabled=!live;$('#snap').disabled=!live;$('.ck').classList.toggle('live',live);
+function setPk(){const live=!!cur;$('#pk').classList.toggle('live',live);document.body.classList.toggle('isrec',!!(cur&&cur.phase==='rec'));$$('.res button').forEach(b=>b.disabled=!live);$('#cancel').disabled=!live;$('#snap').disabled=!live;$('.ck').classList.toggle('live',live);
   if(!live){$('#pkHead').textContent='Waiting for scan…';$('#pkId').textContent='—';$('#pkT').textContent='';return}
-  const s=Math.round((Date.now()-cur.start)/1000);$('#pkHead').innerHTML='<span class="dot"></span>Recording · '+esc(cur.plat+' '+cur.acc)+(cur.how==='manual'?' <b style="color:var(--bad)">(not detected)</b>':cur.how==='file'?' ✓'+(cur.orderId?' · Order '+esc(cur.orderId):''):' (by prefix)');$('#pkId').textContent=cur.code;
-  $('#pkT').textContent=`${pad(s/60|0)}:${pad(s%60)}`;$('#pkT').style.color=s>S.warn?'var(--bad)':''}
+  const ph=cur.phase,lab=ph==='label'?'📷 Step 1 · Label photo':ph==='photos'?'📷 Step 3 · Product photos':'<span class="dot"></span>Step 2 · Recording';
+  $('#pkHead').innerHTML=lab+' · '+esc(cur.plat+' '+cur.acc)+(cur.how==='manual'?' <b style="color:var(--bad)">(not detected)</b>':cur.how==='file'?' ✓'+(cur.orderId?' · Order '+esc(cur.orderId):''):' (by prefix)');$('#pkId').textContent=cur.code;
+  const s=ph==='rec'?Math.round((Date.now()-cur.recStart)/1000):0;$('#pkT').textContent=ph==='rec'?`${pad(s/60|0)}:${pad(s%60)}`:ph==='label'?'SPACE':`${cur.step}/2`;
+  $('#pkT').style.color=ph==='rec'&&s>S.warn?'var(--bad)':ph!=='rec'?'var(--acc2)':''}
 $$('.res button').forEach(b=>b.onclick=()=>choose(b.dataset.r));
 $('#cancel').onclick=cancel;$('#snap').onclick=()=>snap('photo');
 $('#manual').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value;e.target.value='';e.target.blur();onScan(v)}});
 
-/* USB scanner = fast keyboard ending in Enter. A single 1-4 key with a pause = result shortcut. */
+/* USB scanner = fast keyboard ending in Enter. A single 1-4 key with a pause = result shortcut. Space = take the photo for the current step. */
 let buf='',bufT;
 document.addEventListener('keydown',e=>{const t=e.target;if(t.matches('input,select,textarea'))return;
   if(!$('#v-rec').classList.contains('on'))return;
-  if(e.key==='Escape'){if(cur&&cur.pending)backToRec();else cancel();return}
-  if(e.key===' '&&cur&&cur.pending&&!buf){e.preventDefault();capture();return}
+  if(e.key==='Escape'){if(cur&&cur.phase==='photos'){toast('Take the 2 product photos (Space) — or press Cancel to delete this packet','r');return}cancel();return}
+  if(e.key===' '&&cur&&!buf&&(cur.phase==='label'||cur.phase==='photos')){e.preventDefault();capture();return}
   if(e.key==='Enter'){clearTimeout(bufT);const v=buf;buf='';if(v)onScan(v);e.preventDefault();return}
   if(e.key.length===1){buf+=e.key;clearTimeout(bufT);bufT=setTimeout(()=>{if(buf.length===1&&cur&&'1234'.includes(buf))choose(['OK','WRONG','DAMAGED','MISSING'][+buf-1]);else if(buf==='5'&&cur)snap('photo');buf=''},300)}});
 
@@ -533,10 +553,10 @@ $('#xl').onclick=async()=>{const d=$('#fDay').value||dayOf(new Date()),data=rows
   if(window.XLSX){const wb=XLSX.utils.book_new();
     const add=(rows,nm)=>{const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=Object.keys(rows[0]).map(k=>({wch:Math.max(k.length,...rows.map(r=>String(r[k]).length))+2}));XLSX.utils.book_append_sheet(wb,ws,nm)};
     add(data,'All');PLATS.forEach(p=>{const l=data.filter(r=>r.Platform===p);if(l.length&&!$('#fPlat').value)add(l,p)});const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
-    await writeFile(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),[d],name+'.xlsx')}
-  else{const k=Object.keys(data[0]),csv=[k,...data.map(r=>k.map(x=>r[x]))].map(a=>a.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');await writeFile(new Blob(['\ufeff'+csv],{type:'text/csv'}),[d],name+'.csv')}
-  toast(dir?`Saved to ${dir.name}/${d}/`:'Downloaded','g')};
-$('#bk').onclick=async()=>{const d=dayOf(new Date());await writeFile(new Blob([JSON.stringify(await allRecs())],{type:'application/json'}),[d],`Returns_backup_${d}.json`);toast('Backup saved','g')};
+    await writeFile(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),['Reports',d],name+'.xlsx')}
+  else{const k=Object.keys(data[0]),csv=[k,...data.map(r=>k.map(x=>r[x]))].map(a=>a.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');await writeFile(new Blob(['\ufeff'+csv],{type:'text/csv'}),['Reports',d],name+'.csv')}
+  toast(dir?`Saved to ${dir.name} › Reports › ${d}`:'Downloaded','g')};
+$('#bk').onclick=async()=>{const d=dayOf(new Date());await writeFile(new Blob([JSON.stringify(await allRecs())],{type:'application/json'}),['Reports',d],`Returns_backup_${d}.json`);toast('Backup saved','g')};
 
 /* ---------- auto-detect setup ---------- */
 function fillPre(){$('#preBox').innerHTML=PLATS.map(p=>`<div style="margin-bottom:8px"><label class="f" for="pre-${p}"><span class="pf pf-${p}">${p}</span></label><input id="pre-${p}" data-pre="${p}" value="${esc(S.prefix[p])}" style="width:100%" placeholder="e.g. FMPR"></div>`).join('')}
@@ -567,9 +587,9 @@ $('#zip').onclick=async()=>{if(!window.JSZip)return toast('ZIP library missing �
   const d=$('#fDay').value||dayOf(new Date()),fp=$('#fPlat').value;
   const recs=(await recsOfDay(d)).filter(r=>r.file&&(!fp||r.platform===fp));if(!recs.length)return toast('No saved videos for this date','r');
   toast('Building ZIP… please wait');const z=new JSZip(),root=`Returns_${d}`;let n=0,miss=0;
-  for(const r of recs){const folder=`${root}/${r.platform}/${r.account||'Account'}/`;let files=null;
+  for(const r of recs){const folder=`${root}/${r.platform}/${(r.path||'').split('/').pop()||r.code}/`;let files=null;
     try{const m=await req(tx('media').get(r.id));if(m)files=m.files}catch(e){}
-    if(!files&&dir){files=[];try{const parts=(r.path||r.day).split('/'),base=r.file.replace(/\.\w+$/,'');for(const nm of await aestmo.list(dir.path,parts))if(nm.startsWith(base))files.push({name:nm,blob:await readFolderFile(parts,nm)})}catch(e){}}
+    if(!files&&dir){files=[];try{const parts=(r.path||r.day).split('/'),base=r.file.replace(/\.\w+$/,'');for(const nm of await aestmo.list(dir.path,parts))if(r.path.split('/').length===3||nm.startsWith(base))files.push({name:nm,blob:await readFolderFile(parts,nm)})}catch(e){}}
     if(!files||!files.length){miss++;continue}
     for(const f of files){z.file(folder+f.name,f.blob,{compression:'STORE'});n++}}
   if(window.XLSX){const data=rowsOut(recs.filter(r=>BAD.includes(r.result)));if(data.length){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Claims');z.file(`${root}/Claims_${d}.xlsx`,XLSX.write(wb,{type:'array',bookType:'xlsx'}))}}
@@ -587,7 +607,7 @@ function updBar(d){const u=$('#upd');
   else if(d.state==='none'){$('#updMsg').textContent=`You have the latest version (${d.version}).`}
   else if(d.state==='error'){$('#updMsg').textContent='Could not check for update: '+d.message+'. Check the internet and try again.'}}
 aestmo.onUpdate(updBar);
-const WHATS_NEW='Updates are now checked every 5 minutes. Claim photos: Label + 2 Product with Space.';
+const WHATS_NEW='New flow: Label photo → Recording → 2 Product photos. Each claim saved in Platform › Date › Tracking ID folder.';
 aestmo.version().then(async v=>{$('#verTxt').textContent='Aestmo Returns Recorder '+v;$('#sideVer').textContent='v'+v;
   try{while(!db)await new Promise(r=>setTimeout(r,100));const last=await kvGet('lastVer');if(last!==v){$('#updMsg').textContent=`Version ${v} installed: ${WHATS_NEW}`;setTimeout(()=>{beep(1000,80,2);toast(`✓ Version ${v} installed — ${WHATS_NEW}`,'g')},1500)}await kvSet('lastVer',v)}catch(e){}});
 $('#updChk').onclick=()=>{$('#updMsg').textContent='Checking…';aestmo.checkUpdate()};
