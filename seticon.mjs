@@ -10,5 +10,5 @@ const id=groups.length?groups[0].id:1,lang=groups.length?groups[0].lang:1033;
 ResEdit.Resource.IconGroupEntry.replaceIconsForResource(res.entries,id,lang,iconFile.icons.map(i=>i.data));
 const vi=ResEdit.Resource.VersionInfo.fromEntries(res.entries)[0];
 vi.setStringValues({lang:1033,codepage:1200},{ProductName:'Aestmo Returns Recorder',FileDescription:'Aestmo Returns Recorder',CompanyName:'Aestmo',OriginalFilename:'Aestmo Returns Recorder.exe',InternalName:'Aestmo Returns Recorder',LegalCopyright:'Aestmo'});
-vi.setFileVersion(1,4,1,0,1033);vi.setProductVersion(1,4,1,0,1033);vi.outputToResourceEntries(res.entries);
+vi.setFileVersion(1,5,0,0,1033);vi.setProductVersion(1,5,0,0,1033);vi.outputToResourceEntries(res.entries);
 res.outputResource(exe);fs.writeFileSync(exePath,Buffer.from(exe.generate()));console.log('icon+version set');
