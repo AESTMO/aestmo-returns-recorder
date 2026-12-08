@@ -312,12 +312,25 @@ td span.mute{display:inline-block;max-width:230px;overflow:hidden;text-overflow:
 </div>
 
 <style>
+#updPop{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:10;padding:24px}
+.upc{background:linear-gradient(180deg,#1b2029,#12161c);border:1px solid rgba(255,176,46,.45);border-radius:26px;padding:36px 40px;text-align:center;max-width:560px;width:100%;box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 80px rgba(255,106,26,.15);animation:fade .25s}
+.upt{font-size:32px;font-weight:800;letter-spacing:-.02em;margin-top:14px}
+.upn{font-size:16px;color:var(--acc2);font-weight:600;margin-top:8px}
+.upd{font-size:14px;color:var(--mute);margin:14px 0 26px}
+.upb{display:flex;flex-direction:column;gap:10px}.upb button{min-height:56px;font-size:17px}.upb .pri{font-size:19px;min-height:64px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(20,24,31,.92);backdrop-filter:blur(12px);border:1px solid var(--line2);color:#fff;padding:12px 22px;border-radius:14px;font-weight:600;display:none;z-index:9;max-width:90vw;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:fade .2s}
 #toast.r{background:rgba(127,29,29,.95);border-color:rgba(239,68,68,.6)}#toast.g{background:rgba(20,83,45,.95);border-color:rgba(34,197,94,.6)}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:8;padding:24px}
 #modal video{max-width:100%;max-height:85vh;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 #modal button{position:absolute;top:20px;right:20px}
 </style>
+<div id="updPop"><div class="upc">
+  <img src="logo.svg" alt="" width="72" height="72">
+  <div class="upt" id="upTitle">Update ready</div>
+  <div class="upn" id="upNotes"></div>
+  <div class="upd">Installing takes about 20 seconds. The app closes and opens again by itself. All records and videos are kept.</div>
+  <div class="upb"><button class="pri" id="upNow">Install now</button><button id="upLater">Later, when I close the app</button></div>
+</div></div>
 <div id="toast"></div>
 <div id="modal"><video id="mv" controls></video><button id="mClose">Close</button></div>
 <video id="vid" playsinline muted hidden></video>
@@ -615,11 +628,18 @@ function updBar(d){const u=$('#upd');
   else if(d.state==='ready'){$('#updMsg').textContent=`Version ${d.version} is ready to install.`;if(updLater){u.hidden=false;u.textContent=`Update ${d.version} installs when the app closes`;return}
     u.hidden=false;u.innerHTML=`Update ${esc(d.version)} ready <button id="updNow">Install now</button><button class="l" id="updLater">When I close</button>`;
     $('#updNow').onclick=async()=>{if(cur)return toast('Finish or cancel the current packet first','r');u.textContent='Installing… the app will reopen';await aestmo.installUpdate()};
-    $('#updLater').onclick=()=>{updLater=true;updBar(d)}}
+    $('#updLater').onclick=()=>{updLater=true;updBar(d)};if(popShown!==d.version){popD=d;popWant=true}}
   else if(d.state==='none'){$('#updMsg').textContent=`You have the latest version (${d.version}).`}
   else if(d.state==='error'){$('#updMsg').textContent='Could not check for update: '+d.message+'. Check the internet and try again.'}}
+let popD=null,popWant=false,popShown=null;
+/* Big update pop-up: only shown between packets, never while one is in progress */
+setInterval(()=>{const el=$('#updPop'),open=el.style.display==='flex';
+  if(open&&cur){el.style.display='none';popWant=true;return}
+  if(popWant&&!cur&&!open&&popD){popWant=false;popShown=popD.version;$('#upTitle').textContent=`Update ${popD.version} is ready`;$('#upNotes').textContent=popD.notes||'';el.style.display='flex';beep(1000,90,2)}},1000);
+$('#upNow').onclick=async()=>{if(cur)return;$('#upTitle').textContent='Installing… the app will reopen';$('.upb').style.display='none';await aestmo.installUpdate()};
+$('#upLater').onclick=()=>{$('#updPop').style.display='none';updLater=true;if(popD)updBar(popD)};
 aestmo.onUpdate(updBar);
-const WHATS_NEW='Updates are now checked every 10 seconds.';
+const WHATS_NEW='Updates now show as a big pop-up.';
 aestmo.version().then(async v=>{$('#verTxt').textContent='Aestmo Returns Recorder '+v;$('#sideVer').textContent='v'+v;
   try{while(!db)await new Promise(r=>setTimeout(r,100));const last=await kvGet('lastVer');if(last!==v){$('#updMsg').textContent=`Version ${v} installed: ${WHATS_NEW}`;setTimeout(()=>{beep(1000,80,2);toast(`✓ Version ${v} installed — ${WHATS_NEW}`,'g')},1500)}await kvSet('lastVer',v)}catch(e){}});
 $('#updChk').onclick=()=>{$('#updMsg').textContent='Checking…';aestmo.checkUpdate()};

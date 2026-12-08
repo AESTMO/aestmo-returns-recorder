@@ -11,13 +11,17 @@ let checking = false;
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number);
   for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 async function checkForUpdate(manual) {
-  if (checking || ready) { if (ready && win) win.webContents.send('update', { state: 'ready', version: ready.version, notes: ready.notes }); return; }
+  if (checking) return;
   checking = true;
   try {
     const r = await net.fetch(UPDATE_URL + '?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const info = await r.json();
-    if (!newer(info.version, app.getVersion())) { if (manual && win) win.webContents.send('update', { state: 'none', version: app.getVersion() }); return; }
+    if (!newer(info.version, ready ? ready.version : app.getVersion())) {
+      if (manual && win) win.webContents.send('update', ready ? { state: 'ready', version: ready.version, notes: ready.notes } : { state: 'none', version: app.getVersion() });
+      return;
+    }
+    ready = null; // a newer version replaces one that was already downloaded
     if (win) win.webContents.send('update', { state: 'downloading', version: info.version });
     const dir = path.join(app.getPath('userData'), 'updates'); await fs.promises.mkdir(dir, { recursive: true });
     for (const f of await fs.promises.readdir(dir)) await fs.promises.rm(path.join(dir, f), { force: true });
