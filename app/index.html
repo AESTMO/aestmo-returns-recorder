@@ -366,13 +366,15 @@ const RULES={
  Amazon:'Hold the return label to camera — AWB and Order ID readable\nShow the sealed packet on all sides before opening\nOpen in ONE continuous take — do not stop or cut\nShow the product barcode and the wrong/damaged item clearly',
  Meesho:'Show ALL sides of the sealed packet (outer condition)\nKeep label, AWB, Order ID and courier barcode readable\nOpen in ONE continuous take — do not stop or cut\nShow the product from all sides\nProduct photos if the claim needs them'};
 S.rules={...RULES};S.photos={Flipkart:true,Amazon:true,Meesho:true};S.prefix={Flipkart:'FMPR,FMPP',Amazon:'',Meesho:''};
+const PANELS={Flipkart:'https://seller.flipkart.com/',Amazon:'https://sellercentral.amazon.in/',Meesho:'https://supplier.meesho.com/'};S.panel={...PANELS};
 function fillRules(){$('#rulesBox').innerHTML=PLATS.map(p=>`<div><label class="f" for="r-${p}"><span class="pf pf-${p}">${p}</span> checklist</label>
   <textarea id="r-${p}" data-rp="${p}" rows="8" style="width:100%;font:inherit;font-size:14px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card)">${esc(S.rules[p])}</textarea>
   <label class="f"><input type="checkbox" data-ph="${p}" ${S.photos[p]!==false?'checked':''} style="min-height:auto;width:auto"> Tracking ID + packet ID photos before video (${p})</label>
+  <label class="f" for="pu-${p}" style="margin-top:8px">SELLER PANEL LINK FOR “RAISE CLAIM” (paste the returns / claims page link)</label><input id="pu-${p}" data-pu="${p}" value="${esc(S.panel[p]||'')}" placeholder="https://…">
   <label class="f"><input type="checkbox" data-pr="${p}" ${S.prod&&S.prod[p]?'checked':''} style="min-height:auto;width:auto"> Also 2 product photos after video on claims (${p})</label></div>`).join('')}
 function showCk(){$('#ckHead').textContent=S.curP+' claim video checklist';$('#ck').innerHTML=(S.rules[S.curP]||'').split('\n').filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join('');$('.ck').classList.toggle('live',!!cur)}
-$('#rulesBox').addEventListener('change',e=>{const t=e.target;if(t.dataset.rp)S.rules[t.dataset.rp]=t.value;if(t.dataset.ph)S.photos[t.dataset.ph]=t.checked;if(t.dataset.pr){S.prod=S.prod||{};S.prod[t.dataset.pr]=t.checked}saveS();showCk()});
-$('#rulesReset').onclick=()=>{S.rules={...RULES};fillRules();showCk();saveS();toast('Rules reset','g')};
+$('#rulesBox').addEventListener('change',e=>{const t=e.target;if(t.dataset.rp)S.rules[t.dataset.rp]=t.value;if(t.dataset.pu)S.panel[t.dataset.pu]=t.value.trim();if(t.dataset.ph)S.photos[t.dataset.ph]=t.checked;if(t.dataset.pr){S.prod=S.prod||{};S.prod[t.dataset.pr]=t.checked}saveS();showCk()});
+$('#rulesReset').onclick=()=>{S.rules={...RULES};S.panel={...PANELS};fillRules();showCk();saveS();toast('Rules reset','g')};
 const accsOf=p=>(S.accs[p]||'').split(',').map(s=>s.trim()).filter(Boolean);
 function fillAcc(){
   $('#plat').innerHTML=PLATS.map(p=>`<button data-p="${p}" class="${p===S.curP?'on':''}">${p}</button>`).join('');
@@ -541,13 +543,17 @@ async function renderRep(){const d=$('#fDay').value||dayOf(new Date()),fr=$('#fR
     <td>${r.file?`<button data-play style="min-height:34px;padding:4px 10px">▶ Play</button> <span class="mute" style="font-size:12px">${esc(r.saved==='folder'?(r.path||r.day)+'/':'Downloads/')}${esc(r.file)}${r.photos?` + ${r.photos} photo${r.photos>1?'s':''}`:''}</span>`:'<span class="mute">—</span>'}</td>
     <td><input data-k="note" value="${esc(r.note)}" placeholder="e.g. got iPhone 13 cover"></td>
     <td><select data-k="claim">${CLAIMS.map(x=>`<option${x===r.claim?' selected':''}>${x}</option>`).join('')}</select></td>
-    <td><input data-k="claimId" value="${esc(r.claimId)}" placeholder="Ticket ID"></td><td><button data-copy style="min-height:34px;padding:4px 10px">Copy ID</button></td></tr>`).join('')
+    <td><input data-k="claimId" value="${esc(r.claimId)}" placeholder="Ticket ID"></td><td>${BAD.includes(r.result)?`<button data-raise class="pri" style="min-height:34px;padding:4px 12px">Raise claim</button> `:''}<button data-copy style="min-height:34px;padding:4px 10px">Copy ID</button></td></tr>`).join('')
     ||'<tr><td colspan="11" class="mute" style="padding:24px">No packets for this filter.</td></tr>'}
 ['#fDay','#fRes','#fAcc','#fClaim'].forEach(s=>$(s).onchange=renderRep);$('#fPlat').onchange=()=>{fillAcc();renderRep()};$('#fQ').oninput=renderRep;
 $('#tb').addEventListener('change',async e=>{const k=e.target.dataset.k;if(!k)return;const r=shown[+e.target.closest('tr').dataset.i];r[k]=e.target.value;
   if(k==='result')r.claim=BAD.includes(r.result)?(r.claim==='Not needed'?'Pending':r.claim):'Not needed';
   if(k==='claimId'&&r.claimId&&r.claim==='Pending')r.claim='Claim raised';await putRec(r);if(k!=='note')renderRep();refreshSide()});
 $('#tb').addEventListener('click',async e=>{const tr=e.target.closest('tr');if(!tr)return;const r=shown[+tr.dataset.i];
+  if(e.target.matches('[data-raise]')){let u=(S.panel[r.platform]||'').trim();if(!/^https:\/\//i.test(u))return toast('Set the '+r.platform+' seller panel link in Setup → 4 (must start with https://)','r');
+    try{await navigator.clipboard.writeText(r.code)}catch(x){}
+    if(dir&&r.path&&r.path.split('/').length===3)aestmo.openFolder(dir.path,r.path.split('/'));
+    window.open(u);toast(`ID ${r.code} copied · folder opened · ${r.platform} ${r.account} panel opening. After submitting, type the claim ID here.`,'g');return}
   if(e.target.matches('[data-copy]')){try{await navigator.clipboard.writeText(r.code);toast('Copied '+r.code,'g')}catch(x){}}
   if(e.target.matches('[data-play]')){if(!dir)return;
     try{const f=await readFolderFile((r.path||r.day).split('/'),r.file);$('#mv').src=URL.createObjectURL(f);$('#modal').style.display='flex';$('#mv').play()}catch(x){toast('Video file not found in folder','r')}}});
@@ -613,7 +619,7 @@ function updBar(d){const u=$('#upd');
   else if(d.state==='none'){$('#updMsg').textContent=`You have the latest version (${d.version}).`}
   else if(d.state==='error'){$('#updMsg').textContent='Could not check for update: '+d.message+'. Check the internet and try again.'}}
 aestmo.onUpdate(updBar);
-const WHATS_NEW='New keys: P = photo (tracking ID, then packet ID), R = start recording, 1-4 = stop and save.';
+const WHATS_NEW='New Raise claim button on the Claims screen: copies the ID, opens the claim folder and the seller panel.';
 aestmo.version().then(async v=>{$('#verTxt').textContent='Aestmo Returns Recorder '+v;$('#sideVer').textContent='v'+v;
   try{while(!db)await new Promise(r=>setTimeout(r,100));const last=await kvGet('lastVer');if(last!==v){$('#updMsg').textContent=`Version ${v} installed: ${WHATS_NEW}`;setTimeout(()=>{beep(1000,80,2);toast(`✓ Version ${v} installed — ${WHATS_NEW}`,'g')},1500)}await kvSet('lastVer',v)}catch(e){}});
 $('#updChk').onclick=()=>{$('#updMsg').textContent='Checking…';aestmo.checkUpdate()};
@@ -621,7 +627,7 @@ $('#updChk').onclick=()=>{$('#updMsg').textContent='Checking…';aestmo.checkUpd
 /* ---------- start ---------- */
 (async()=>{db=await idb();const old=await kvGet('settings')||{};if(old.accs){if(/^Amazon 1/.test(old.accs.Amazon))delete old.accs.Amazon;if(/^Meesho 1/.test(old.accs.Meesho))delete old.accs.Meesho}S={...S,...old,accs:{...S.accs,...(old.accs||{})},curA:old.curA||{}};
   if(old.acc&&!old.accs){S.accs.Flipkart=old.acc;S.curA.Flipkart=old.cur}delete S.acc;delete S.cur;
-  S.rules={...RULES,...(old.rules||{})};S.photos={Flipkart:true,Amazon:true,Meesho:true,...(old.photos||{})};S.prefix={Flipkart:'FMPR,FMPP',Amazon:'',Meesho:'',...(old.prefix||{})};fillPre();fillImp();fillRules();fillAcc();$('#staff').value=S.staff;PLATS.forEach(p=>$('#acc-'+p).value=S.accs[p]);$('#keepOk').checked=S.keepOk;$('#warnSec').value=S.warn;$('#resSel').value=S.res;$('#fDay').value=dayOf(new Date());
+  S.rules={...RULES,...(old.rules||{})};S.photos={Flipkart:true,Amazon:true,Meesho:true,...(old.photos||{})};S.prefix={Flipkart:'FMPR,FMPP',Amazon:'',Meesho:'',...(old.prefix||{})};S.panel={...PANELS,...(old.panel||{})};fillPre();fillImp();fillRules();fillAcc();$('#staff').value=S.staff;PLATS.forEach(p=>$('#acc-'+p).value=S.accs[p]);$('#keepOk').checked=S.keepOk;$('#warnSec').value=S.warn;$('#resSel').value=S.res;$('#fDay').value=dayOf(new Date());
   if(!MIME)toast('Video recording is not supported on this PC','r');
   try{await setDir(await kvGet('dirPath')||await aestmo.defaultFolder())}catch(e){showDir()}
   await listCams();await camOn();refreshSide();purge();impCount()})();

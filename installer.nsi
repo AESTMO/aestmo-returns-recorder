@@ -6,7 +6,7 @@ SetCompressor /SOLID lzma
 
 !define APPNAME "Aestmo Returns Recorder"
 !define EXENAME "Aestmo Returns Recorder.exe"
-!define VERSION "1.5.0"
+!define VERSION "1.6.0"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AestmoReturnsRecorder"
 
 Name "${APPNAME}"

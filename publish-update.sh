@@ -19,7 +19,7 @@ node -e "require('fs').writeFileSync(process.argv[1],JSON.stringify({version:pro
 cd "$WORK"
 git init -q -b updates
 git add -A
-git -c user.name="Aestmo" -c user.email="updates@aestmo.in" commit -qm "Aestmo Returns Recorder ${VER}" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -m "Claude-Session: https://claude.ai/code/session_01WdJVbHRHAGUt2qZbu16PMn"
+git -c user.name="Aestmo" -c user.email="updates@aestmo.in" commit -qm "Aestmo Returns Recorder ${VER}" -m "Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>" -m "Claude-Session: https://claude.ai/code/session_01WdJVbHRHAGUt2qZbu16PMn"
 # one commit only (force push) so the repo never grows with old installers
 git -c http.postBuffer=524288000 push -f "$REPO_URL" updates
 echo "Published ${VER} (sha256 ${SHA})"
