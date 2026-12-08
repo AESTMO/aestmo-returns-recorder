@@ -102,8 +102,8 @@ app.whenReady().then(() => {
   ipcMain.handle('installUpdate', () => { if (runSetup(true)) { quittingForUpdate = true; app.quit(); return true; } return false; });
 
   createWindow();
-  setTimeout(() => checkForUpdate(false), 10000);          // shortly after opening
-  setInterval(() => checkForUpdate(false), 5 * 60 * 1000);    // then every 5 minutes
+  setTimeout(() => checkForUpdate(false), 5000);           // shortly after opening
+  setInterval(() => checkForUpdate(false), 10 * 1000);        // then every 10 seconds
 });
 
 let quittingForUpdate = false;
