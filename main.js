@@ -97,6 +97,18 @@ app.whenReady().then(() => {
   ipcMain.handle('list', async (e, root, parts) => {
     try { return (await fs.promises.readdir(target(root, parts), { withFileTypes: true })).filter(d => d.isFile()).map(d => d.name); } catch { return []; }
   });
+  ipcMain.handle('removeFile', async (e, root, parts, name) => {
+    try { await fs.promises.rm(path.join(target(root, parts), safe(name)), { force: true }); return true; } catch { return false; }
+  });
+  ipcMain.handle('copyAll', async (e, from, to) => {
+    if (!from || !to || path.resolve(from) === path.resolve(to)) return 'same';
+    let has = false; try { has = (await fs.promises.readdir(from)).length > 0; } catch {}
+    if (!has) return 'empty';
+    const c = dialog.showMessageBoxSync(win, { type: 'question', buttons: ['Copy old claims', 'No, start empty'], defaultId: 0, cancelId: 1,
+      title: 'Old claims', message: 'Copy the claims already saved on this PC into the new folder?', detail: `From: ${from}\nTo: ${to}\n\nThe old folder is not deleted.` });
+    if (c !== 0) return 'skipped';
+    try { await fs.promises.cp(from, to, { recursive: true, force: false, errorOnExist: false }); return 'copied'; } catch (err) { return 'error: ' + err.message; }
+  });
   ipcMain.handle('exists', async (e, root) => { try { await fs.promises.mkdir(root, { recursive: true }); return true; } catch { return false; } });
   ipcMain.handle('openFolder', async (e, root, parts) => {
     const d = target(root, parts || []); await fs.promises.mkdir(d, { recursive: true }); return shell.openPath(d);

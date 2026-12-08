@@ -231,7 +231,7 @@ td span.mute{display:inline-block;max-width:230px;overflow:hidden;text-overflow:
     <div><label class="f" for="fPlat">PLATFORM</label><select id="fPlat"><option value="">All platforms</option><option>Flipkart</option><option>Amazon</option><option>Meesho</option></select></div>
     <div><label class="f" for="fAcc">ACCOUNT</label><select id="fAcc"><option value="">All accounts</option></select></div>
     <div><label class="f" for="fClaim">CLAIM STATUS</label><select id="fClaim"><option value="">Any</option></select></div>
-    <div style="flex:1;min-width:200px"><label class="f" for="fQ">SEARCH</label><input id="fQ" placeholder="Tracking / return ID" style="width:100%"></div>
+    <div style="flex:1;min-width:200px"><label class="f" for="fQ">SEARCH</label><input id="fQ" placeholder="Any ID · searches all dates" style="width:100%"></div>
     <div class="acts">
       <button class="pri" id="xl">Download Excel</button>
       <button class="pri" id="zip">Date folder (ZIP)</button>
@@ -275,6 +275,7 @@ td span.mute{display:inline-block;max-width:230px;overflow:hidden;text-overflow:
       <div><label class="f" for="acc-Meesho">MEESHO ACCOUNTS</label><input id="acc-Meesho" data-pl="Meesho"></div>
       <div><label style="font-size:13px"><input type="checkbox" id="keepOk">Also save videos of OK packets (uses a lot of space)</label></div>
       <div><label class="f" for="warnSec">WARN WHEN A PACKET TAKES LONGER THAN (SECONDS)</label><input type="number" id="warnSec" min="20" value="120"></div>
+      <div><label class="f" for="keepDays">DELETE CLAIM VIDEOS AFTER (DAYS) · 0 = never delete</label><input type="number" id="keepDays" min="0" value="7"><div class="mute" style="font-size:12.5px;margin-top:4px">Only the video file is deleted. Photos and all claim details stay and can still be searched.</div></div>
       <button id="bk">Backup all records (JSON)</button>
       <div style="border-top:1px solid var(--line);padding-top:12px"><label class="f">SOFTWARE VERSION</label><div id="verTxt" style="font-family:var(--mono);font-size:13px"></div>
       <button id="updChk" style="margin-top:8px">Check for update</button><div id="updMsg" class="mute" style="font-size:12.5px;margin-top:8px"></div></div>
@@ -321,6 +322,11 @@ td span.mute{display:inline-block;max-width:230px;overflow:hidden;text-overflow:
 .upb{display:flex;flex-direction:column;gap:10px}.upb button{min-height:56px;font-size:17px}.upb .pri{font-size:19px;min-height:64px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(20,24,31,.92);backdrop-filter:blur(12px);border:1px solid var(--line2);color:#fff;padding:12px 22px;border-radius:14px;font-weight:600;display:none;z-index:9;max-width:90vw;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:fade .2s}
 #toast.r{background:rgba(127,29,29,.95);border-color:rgba(239,68,68,.6)}#toast.g{background:rgba(20,83,45,.95);border-color:rgba(34,197,94,.6)}
+#det{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:8;padding:24px}
+.dtc{position:relative;background:linear-gradient(180deg,#1b2029,#12161c);border:1px solid var(--line2);border-radius:22px;padding:26px;max-width:860px;width:100%;max-height:90vh;overflow:auto}
+#detClose{position:absolute;top:16px;right:16px}
+.dtg{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;font-size:14px;margin:14px 0}.dtg span{color:var(--mute)}.dtg b{font-weight:600;word-break:break-all}
+.dti{display:flex;gap:10px;flex-wrap:wrap}.dti figure{margin:0;text-align:center;font-size:11.5px;color:var(--mute)}.dti img{height:150px;border-radius:10px;border:1px solid var(--line2);display:block;margin-bottom:4px}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:8;padding:24px}
 #modal video{max-width:100%;max-height:85vh;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 #modal button{position:absolute;top:20px;right:20px}
@@ -333,6 +339,7 @@ td span.mute{display:inline-block;max-width:230px;overflow:hidden;text-overflow:
   <div class="upb"><button class="pri" id="upNow">Install now</button><button id="upLater">Later, when I close the app</button></div>
 </div></div>
 <div id="toast"></div>
+<div id="det"><div class="dtc"><button id="detClose">Close</button><div class="upt" style="font-size:22px;margin:0 0 4px" id="detT"></div><div id="detB"></div></div></div>
 <div id="modal"><video id="mv" controls></video><button id="mClose">Close</button></div>
 <video id="vid" playsinline muted hidden></video>
 <script src="lib/xlsx.full.min.js"></script>
@@ -374,7 +381,7 @@ $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classLi
 
 /* ---------- settings ---------- */
 const PLATS=['Flipkart','Amazon','Meesho'];
-let S={accs:{Flipkart:'Aestmo,AERTOXX,AelVouX',Amazon:'Aestmo,AelVouX',Meesho:'Aestmo'},curP:'Flipkart',curA:{},staff:'',cam:'',res:'1920x1080',resV:2,keepOk:false,warn:120};
+let S={accs:{Flipkart:'Aestmo,AERTOXX,AelVouX',Amazon:'Aestmo,AelVouX',Meesho:'Aestmo'},curP:'Flipkart',curA:{},staff:'',cam:'',res:'1920x1080',resV:2,keepOk:false,warn:120,keepDays:7};
 const RULES={
  Flipkart:'Hold the return label to camera — tracking ID and order details readable\nShow the sealed packet on all sides before opening\nOpen in ONE continuous take — do not stop or cut\nShow the product, its barcode/sticker and what is wrong',
  Amazon:'Hold the return label to camera — AWB and Order ID readable\nShow the sealed packet on all sides before opening\nOpen in ONE continuous take — do not stop or cut\nShow the product barcode and the wrong/damaged item clearly',
@@ -403,6 +410,7 @@ $('#staff').onchange=e=>{S.staff=e.target.value.trim();saveS()};
 $$('[data-pl]').forEach(i=>i.onchange=()=>{S.accs[i.dataset.pl]=i.value;fillAcc();saveS()});
 $('#keepOk').onchange=e=>{S.keepOk=e.target.checked;saveS()};
 $('#warnSec').onchange=e=>{S.warn=+e.target.value||120;saveS()};
+$('#keepDays').onchange=async e=>{S.keepDays=Math.max(0,+e.target.value||0);e.target.value=S.keepDays;await saveS();const k=await purgeVideos();toast(S.keepDays?`Videos older than ${S.keepDays} days are deleted${k?` · ${k} removed now`:''}`:'Videos are never deleted','g')};
 $('#resSel').onchange=async e=>{if(cur){e.target.value=S.res;return toast('Finish the current packet first','r')}S.res=e.target.value;saveS();await camOn();toast('Video quality changed','g')};
 $('#camSel').onchange=e=>{S.cam=e.target.value;saveS()};
 $('#fClaim').innerHTML='<option value="">Any</option>'+CLAIMS.map(c=>`<option>${c}</option>`).join('');
@@ -411,7 +419,10 @@ $('#fClaim').innerHTML='<option value="">Any</option>'+CLAIMS.map(c=>`<option>${
 let dir=null;
 async function setDir(p){dir=p?{name:p.split(/[\\/]/).pop(),path:p}:null;if(dir)await aestmo.exists(p);showDir()}
 function showDir(){$('#dirName').textContent=dir?dir.path:'No folder';$('#dirRe').hidden=!dir;const c=$('#chDir');c.textContent=dir?dir.name:'Folder not set';c.className='chip '+(dir?'g':'r')}
-$('#dirPick').onclick=async()=>{const p=await aestmo.pickFolder();if(p){await kvSet('dirPath',p);await setDir(p);toast('Folder set','g')}};
+$('#dirPick').onclick=async()=>{const old=dir&&dir.path,p=await aestmo.pickFolder();if(!p)return;let r='';
+  if(old&&old!==p){toast('Checking old claims…');try{r=await aestmo.copyAll(old,p)}catch(e){r='error'}}
+  await kvSet('dirPath',p);await setDir(p);
+  if(r==='copied')toast('Folder set · old claims copied to the new folder','g');else if(r.startsWith('error'))toast('Folder set, but old claims could not be copied. Copy them by hand.','r');else toast('Folder set','g')};
 $('#dirRe').textContent='Open folder';$('#dirRe').onclick=()=>dir&&aestmo.openFolder(dir.path,[]);
 $('#chDir').style.cursor='pointer';$('#chDir').title='Open the videos folder';$('#chDir').onclick=()=>dir&&aestmo.openFolder(dir.path,[]);
 async function writeFile(blob,parts,name){if(!dir)return '';try{await aestmo.write(dir.path,parts,name,await blob.arrayBuffer());return 'folder'}catch(e){toast('Could not save file: '+e.message,'r');return ''}}
@@ -549,19 +560,21 @@ async function refreshSide(){const l=(await recsOfDay(dayOf(new Date()))).sort((
 /* ---------- report ---------- */
 let shown=[];
 async function renderRep(){const d=$('#fDay').value||dayOf(new Date()),fr=$('#fRes').value,fp=$('#fPlat').value,fa=$('#fAcc').value,fc=$('#fClaim').value,q=$('#fQ').value.trim().toLowerCase();
-  const all=(await recsOfDay(d)).filter(r=>!fp||r.platform===fp).sort((a,b)=>a.id.localeCompare(b.id));
-  shown=all.filter(r=>(fr==='CLAIM'?BAD.includes(r.result):!fr||r.result===fr)&&(!fa||r.account===fa)&&(!fc||r.claim===fc)&&(!q||r.code.toLowerCase().includes(q)));
+  const srch=q.length>=3;let all;
+  if(srch){all=(await allRecs()).filter(r=>[r.code,r.orderId,r.claimId,r.sku].some(v=>v&&String(v).toLowerCase().includes(q))).sort((a,b)=>b.id.localeCompare(a.id)).slice(0,300);shown=all}
+  else{all=(await recsOfDay(d)).filter(r=>!fp||r.platform===fp).sort((a,b)=>a.id.localeCompare(b.id));
+    shown=all.filter(r=>(fr==='CLAIM'?BAD.includes(r.result):!fr||r.result===fr)&&(!fa||r.account===fa)&&(!fc||r.claim===fc)&&(!q||r.code.toLowerCase().includes(q)))}
   const c=k=>all.filter(r=>r.result===k).length;
-  $('#sum').innerHTML=[['Scanned',all.length],['OK',c('OK')],['Wrong',c('WRONG')],['Damaged',c('DAMAGED')],['Missing',c('MISSING')],['Claims pending',all.filter(r=>r.claim==='Pending').length]].map(([a,b])=>`<div><b>${b}</b><span class="mute">${a}</span></div>`).join('')
+  $('#sum').innerHTML=(srch?`<div style="grid-column:1/-1"><b style="font-size:16px">${all.length} result${all.length===1?'':'s'} for “${esc(q)}” in all dates</b><span class="mute">Date and other filters are ignored while searching. Click an ID to see all its details.</span></div>`:'')+[[srch?'Found':'Scanned',all.length],['OK',c('OK')],['Wrong',c('WRONG')],['Damaged',c('DAMAGED')],['Missing',c('MISSING')],['Claims pending',all.filter(r=>r.claim==='Pending').length]].map(([a,b])=>`<div><b>${b}</b><span class="mute">${a}</span></div>`).join('')
     +(fp?'':PLATS.map(p=>{const l=all.filter(r=>r.platform===p);return `<div><span class="pf pf-${p}">${p}</span><b>${l.filter(r=>BAD.includes(r.result)).length} <small class="mute" style="font-size:13px;font-weight:400">claims / ${l.length} scanned</small></b></div>`}).join(''));
-  $('#tb').innerHTML=shown.map((r,i)=>`<tr data-i="${i}"><td>${esc(r.time)}</td><td><span class="pf pf-${esc(r.platform)}">${esc(r.platform)}</span></td><td>${esc(r.account)}</td><td><b>${esc(r.code)}</b></td>
+  $('#tb').innerHTML=shown.map((r,i)=>`<tr data-i="${i}"><td>${srch?esc(r.day)+' ':''}${esc(r.time)}</td><td><span class="pf pf-${esc(r.platform)}">${esc(r.platform)}</span></td><td>${esc(r.account)}</td><td><b data-det title="Show all details" style="cursor:pointer;text-decoration:underline dotted">${esc(r.code)}</b></td>
     <td><select data-k="result">${['OK',...BAD].map(x=>`<option${x===r.result?' selected':''}>${x}</option>`).join('')}</select></td><td>${esc(r.staff)}</td>
-    <td>${r.file?`<button data-play style="min-height:34px;padding:4px 10px">▶ Play</button> <span class="mute" style="font-size:12px">${esc(r.saved==='folder'?(r.path||r.day)+'/':'Downloads/')}${esc(r.file)}${r.photos?` + ${r.photos} photo${r.photos>1?'s':''}`:''}</span>`:'<span class="mute">—</span>'}</td>
+    <td>${r.videoGone?`<span class="mute" style="max-width:none">Video deleted (older than ${+S.keepDays||7} days)${r.photos?` · ${r.photos} photos kept`:''}</span>`:r.file?`<button data-play style="min-height:34px;padding:4px 10px">▶ Play</button> <span class="mute" style="font-size:12px">${esc(r.saved==='folder'?(r.path||r.day)+'/':'Downloads/')}${esc(r.file)}${r.photos?` + ${r.photos} photo${r.photos>1?'s':''}`:''}</span>`:'<span class="mute">—</span>'}</td>
     <td><input data-k="note" value="${esc(r.note)}" placeholder="e.g. got iPhone 13 cover"></td>
     <td><select data-k="claim">${CLAIMS.map(x=>`<option${x===r.claim?' selected':''}>${x}</option>`).join('')}</select></td>
     <td><input data-k="claimId" value="${esc(r.claimId)}" placeholder="Ticket ID"></td><td>${BAD.includes(r.result)?`<button data-raise class="pri" style="min-height:34px;padding:4px 12px">Raise claim</button> `:''}<button data-copy style="min-height:34px;padding:4px 10px">Copy ID</button></td></tr>`).join('')
     ||'<tr><td colspan="11" class="mute" style="padding:24px">No packets for this filter.</td></tr>'}
-['#fDay','#fRes','#fAcc','#fClaim'].forEach(s=>$(s).onchange=renderRep);$('#fPlat').onchange=()=>{fillAcc();renderRep()};$('#fQ').oninput=renderRep;
+['#fDay','#fRes','#fAcc','#fClaim'].forEach(s=>$(s).onchange=renderRep);$('#fPlat').onchange=()=>{fillAcc();renderRep()};let qT;$('#fQ').oninput=()=>{clearTimeout(qT);qT=setTimeout(renderRep,250)};
 $('#tb').addEventListener('change',async e=>{const k=e.target.dataset.k;if(!k)return;const r=shown[+e.target.closest('tr').dataset.i];r[k]=e.target.value;
   if(k==='result')r.claim=BAD.includes(r.result)?(r.claim==='Not needed'?'Pending':r.claim):'Not needed';
   if(k==='claimId'&&r.claimId&&r.claim==='Pending')r.claim='Claim raised';await putRec(r);if(k!=='note')renderRep();refreshSide()});
@@ -571,8 +584,19 @@ $('#tb').addEventListener('click',async e=>{const tr=e.target.closest('tr');if(!
     if(dir&&r.path&&r.path.split('/').length===3)aestmo.openFolder(dir.path,r.path.split('/'));
     window.open(u);toast(`ID ${r.code} copied · folder opened · ${r.platform} ${r.account} panel opening. After submitting, type the claim ID here.`,'g');return}
   if(e.target.matches('[data-copy]')){try{await navigator.clipboard.writeText(r.code);toast('Copied '+r.code,'g')}catch(x){}}
+  if(e.target.matches('[data-det]'))return showDet(r);
   if(e.target.matches('[data-play]')){if(!dir)return;
     try{const f=await readFolderFile((r.path||r.day).split('/'),r.file);$('#mv').src=URL.createObjectURL(f);$('#modal').style.display='flex';$('#mv').play()}catch(x){toast('Video file not found in folder','r')}}});
+async function showDet(r){const el=$('#det');$('#detT').textContent=r.code;
+  const same=(await recsOfCode(r.code)).sort((a,b)=>a.id.localeCompare(b.id));
+  const rows=[['Platform · account',r.platform+' · '+(r.account||'')],['Scanned on',r.day+' '+r.time],['Result',r.result],['Order ID',r.orderId],['SKU',r.sku],['Staff',r.staff],['Video length',r.dur?r.dur+' seconds':''],['Video',r.videoGone?`Deleted (older than ${+S.keepDays||7} days)`:r.file&&/\.(mp4|webm)$/i.test(r.file)?'Saved':'No video saved'],['Photos',r.photos?String(r.photos):'None'],['Note',r.note],['Claim status',r.claim],['Claim ID',r.claimId],['Folder',r.path||''],['Platform detected by',r.detect==='file'?'Imported returns file':r.detect==='rule'?'Prefix rule':'Chosen by staff'],['Times scanned',same.length>1?same.length+' — '+same.map(x=>x.day+' '+x.time+' ('+x.result+')').join(', '):'1']];
+  $('#detB').innerHTML=`<div class="dtg">${rows.filter(x=>x[1]).map(x=>`<span>${esc(x[0])}</span><b>${esc(x[1])}</b>`).join('')}</div><div class="dti" id="detI"></div><div class="row" style="margin-top:16px"><button id="detF">Open folder</button><button id="detC">Copy ID</button></div>`;
+  $('#detF').onclick=()=>{if(dir&&r.path)aestmo.openFolder(dir.path,r.path.split('/'));else toast('No folder for this packet','r')};
+  $('#detC').onclick=async()=>{try{await navigator.clipboard.writeText(r.code);toast('Copied '+r.code,'g')}catch(x){}};
+  el.style.display='flex';
+  if(dir&&r.path&&r.photos){try{const parts=r.path.split('/'),own=parts.length===3,base=(r.file||'').replace(/\.\w+$/,'');
+    for(const nm of (await aestmo.list(dir.path,parts)).filter(n=>/\.jpe?g$/i.test(n)&&(own||n.startsWith(base))).sort()){const b=await readFolderFile(parts,nm);const f=document.createElement('figure');const im=document.createElement('img');im.src=URL.createObjectURL(b);f.appendChild(im);f.appendChild(document.createTextNode(nm.replace(/^.*_(\w+)\.jpe?g$/i,'$1')));$('#detI').appendChild(f)}}catch(e){}}}
+$('#detClose').onclick=()=>$('#det').style.display='none';
 $('#mClose').onclick=()=>{$('#mv').pause();$('#modal').style.display='none'};
 $('#allRaised').onclick=async()=>{let n=0;for(const r of shown)if(r.claim==='Pending'){r.claim='Claim raised';await putRec(r);n++}renderRep();refreshSide();toast(n+' marked as Claim raised','g')};
 const rowsOut=l=>l.map(r=>({Date:r.day,Time:r.time,Platform:r.platform,Account:r.account,'Scanned ID (AWB / Return ID)':r.code,'Order ID':r.orderId||'',SKU:r.sku||'',Result:r.result,Staff:r.staff,'Duration (s)':r.dur,'Video file':r.file?(r.saved==='folder'?(r.path||r.day)+'/':'')+r.file:'',Photos:r.photos||0,Note:r.note,'Claim status':r.claim,'Claim ID':r.claimId}));
@@ -606,7 +630,13 @@ $('#impGo').onclick=async()=>{const t=$('#cTrk').value,o=$('#cOrd').value,k=$('#
     st.put({code,platform,account,orderId:o?String(r[o]).trim():'',sku:k?String(r[k]).trim():'',added});n++}
   await new Promise(ok=>st.transaction.oncomplete=ok);impRows=[];$('#impCols').hidden=true;$('#impF').value='';toast(`${n} IDs imported for ${platform} ${account}`,'g');impCount()};
 $('#impClear').onclick=async()=>{await req(tx('awb','readwrite').clear());impCount();toast('Imported IDs cleared')};
-async function purge(){const cut=dayOf(new Date(Date.now()-8*864e5)),cut2=dayOf(new Date(Date.now()-60*864e5));
+async function purgeVideos(){const n=+S.keepDays;if(!n||!dir||cur)return 0;const cut=dayOf(new Date(Date.now()-n*864e5));let k=0;
+  try{const old=await req(tx('recs').index('day').getAll(IDBKeyRange.upperBound(cut,true)));
+    for(const r of old){if(r.videoGone||!r.file||!/\.(mp4|webm)$/i.test(r.file)||r.saved!=='folder')continue;
+      if(await aestmo.removeFile(dir.path,(r.path||r.day).split('/'),r.file)){r.videoGone=true;await putRec(r);k++}}}catch(e){}
+  return k}
+setInterval(purgeVideos,3600e3);
+async function purge(){purgeVideos();const cut=dayOf(new Date(Date.now()-Math.min(8,+S.keepDays||8)*864e5)),cut2=dayOf(new Date(Date.now()-60*864e5));
   try{const st=tx('media','readwrite');st.index('day').openCursor(IDBKeyRange.upperBound(cut,true)).onsuccess=e=>{const c=e.target.result;if(c){c.delete();c.continue()}}}catch(e){}
   try{const st=tx('awb','readwrite');st.openCursor().onsuccess=e=>{const c=e.target.result;if(c){if(c.value.added<cut2)c.delete();c.continue()}}}catch(e){}}
 
@@ -642,7 +672,7 @@ setInterval(()=>{const el=$('#updPop'),open=el.style.display==='flex';
 $('#upNow').onclick=async()=>{if(cur)return;$('#upTitle').textContent='Installing… the app will reopen';$('.upb').style.display='none';await aestmo.installUpdate()};
 $('#upLater').onclick=()=>{$('#updPop').style.display='none';updLater=true;if(popD)updBar(popD)};
 aestmo.onUpdate(updBar);
-const WHATS_NEW='Sharper video and photos: Full HD 1080p is now the default. Change it in Setup → Camera.';
+const WHATS_NEW='Search any ID across all dates and click it for full details. Claim videos are deleted after 7 days (photos and details stay) — change in Setup.';
 aestmo.version().then(async v=>{$('#verTxt').textContent='Aestmo Returns Recorder '+v;$('#sideVer').textContent='v'+v;
   try{while(!db)await new Promise(r=>setTimeout(r,100));const last=await kvGet('lastVer');if(last!==v){$('#updMsg').textContent=`Version ${v} installed: ${WHATS_NEW}`;setTimeout(()=>{beep(1000,80,2);toast(`✓ Version ${v} installed — ${WHATS_NEW}`,'g')},1500)}await kvSet('lastVer',v)}catch(e){}});
 $('#updChk').onclick=()=>{$('#updMsg').textContent='Checking…';aestmo.checkUpdate()};
@@ -651,7 +681,7 @@ $('#updChk').onclick=()=>{$('#updMsg').textContent='Checking…';aestmo.checkUpd
 (async()=>{db=await idb();const old=await kvGet('settings')||{};if(old.accs){if(/^Amazon 1/.test(old.accs.Amazon))delete old.accs.Amazon;if(/^Meesho 1/.test(old.accs.Meesho))delete old.accs.Meesho}S={...S,...old,accs:{...S.accs,...(old.accs||{})},curA:old.curA||{}};
   if(old.acc&&!old.accs){S.accs.Flipkart=old.acc;S.curA.Flipkart=old.cur}delete S.acc;delete S.cur;
   if(!old.resV){S.resV=2;if(S.res==='1280x720')S.res='1920x1080';saveS()}
-  S.rules={...RULES,...(old.rules||{})};S.photos={Flipkart:true,Amazon:true,Meesho:true,...(old.photos||{})};S.prefix={Flipkart:'FMPR,FMPP',Amazon:'',Meesho:'',...(old.prefix||{})};S.panel={...PANELS,...(old.panel||{})};fillPre();fillImp();fillRules();fillAcc();$('#staff').value=S.staff;PLATS.forEach(p=>$('#acc-'+p).value=S.accs[p]);$('#keepOk').checked=S.keepOk;$('#warnSec').value=S.warn;$('#resSel').value=S.res;$('#fDay').value=dayOf(new Date());
+  S.rules={...RULES,...(old.rules||{})};S.photos={Flipkart:true,Amazon:true,Meesho:true,...(old.photos||{})};S.prefix={Flipkart:'FMPR,FMPP',Amazon:'',Meesho:'',...(old.prefix||{})};S.panel={...PANELS,...(old.panel||{})};fillPre();fillImp();fillRules();fillAcc();$('#staff').value=S.staff;PLATS.forEach(p=>$('#acc-'+p).value=S.accs[p]);$('#keepOk').checked=S.keepOk;$('#warnSec').value=S.warn;$('#keepDays').value=S.keepDays;$('#resSel').value=S.res;$('#fDay').value=dayOf(new Date());
   if(!MIME)toast('Video recording is not supported on this PC','r');
   try{await setDir(await kvGet('dirPath')||await aestmo.defaultFolder())}catch(e){showDir()}
   await listCams();await camOn();refreshSide();purge();impCount()})();
