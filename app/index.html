@@ -258,7 +258,8 @@ td span.mute{display:inline-block;max-width:230px;overflow:hidden;text-overflow:
     <div class="box">
       <h3 data-n="1">Camera</h3>
       <div><label class="f" for="camSel">WEBCAM</label><select id="camSel"></select></div>
-      <div><label class="f" for="resSel">VIDEO QUALITY</label><select id="resSel"><option value="1280x720">720p · recommended (~5 MB per 30 s)</option><option value="1920x1080">1080p · sharper (about 2× bigger)</option><option value="854x480">480p · smallest files</option></select></div>
+      <div><label class="f" for="resSel">VIDEO QUALITY</label><select id="resSel"><option value="1920x1080">Full HD 1080p · sharp (recommended)</option><option value="2560x1440">2K 1440p · sharpest (only if the webcam supports it)</option><option value="1280x720">HD 720p · smaller files</option><option value="854x480">480p · smallest files, blurry</option></select>
+      <div id="camInfo" class="mute" style="font-size:12.5px"></div></div>
       <button class="pri" id="camOn">Start camera</button>
     </div>
     <div class="box">
@@ -373,7 +374,7 @@ $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classLi
 
 /* ---------- settings ---------- */
 const PLATS=['Flipkart','Amazon','Meesho'];
-let S={accs:{Flipkart:'Aestmo,AERTOXX,AelVouX',Amazon:'Aestmo,AelVouX',Meesho:'Aestmo'},curP:'Flipkart',curA:{},staff:'',cam:'',res:'1280x720',keepOk:false,warn:120};
+let S={accs:{Flipkart:'Aestmo,AERTOXX,AelVouX',Amazon:'Aestmo,AelVouX',Meesho:'Aestmo'},curP:'Flipkart',curA:{},staff:'',cam:'',res:'1920x1080',resV:2,keepOk:false,warn:120};
 const RULES={
  Flipkart:'Hold the return label to camera — tracking ID and order details readable\nShow the sealed packet on all sides before opening\nOpen in ONE continuous take — do not stop or cut\nShow the product, its barcode/sticker and what is wrong',
  Amazon:'Hold the return label to camera — AWB and Order ID readable\nShow the sealed packet on all sides before opening\nOpen in ONE continuous take — do not stop or cut\nShow the product barcode and the wrong/damaged item clearly',
@@ -402,7 +403,7 @@ $('#staff').onchange=e=>{S.staff=e.target.value.trim();saveS()};
 $$('[data-pl]').forEach(i=>i.onchange=()=>{S.accs[i.dataset.pl]=i.value;fillAcc();saveS()});
 $('#keepOk').onchange=e=>{S.keepOk=e.target.checked;saveS()};
 $('#warnSec').onchange=e=>{S.warn=+e.target.value||120;saveS()};
-$('#resSel').onchange=e=>{S.res=e.target.value;saveS()};
+$('#resSel').onchange=async e=>{if(cur){e.target.value=S.res;return toast('Finish the current packet first','r')}S.res=e.target.value;saveS();await camOn();toast('Video quality changed','g')};
 $('#camSel').onchange=e=>{S.cam=e.target.value;saveS()};
 $('#fClaim').innerHTML='<option value="">Any</option>'+CLAIMS.map(c=>`<option>${c}</option>`).join('');
 
@@ -422,7 +423,9 @@ async function listCams(){try{const d=(await navigator.mediaDevices.enumerateDev
   $('#camSel').innerHTML=d.map((c,i)=>`<option value="${esc(c.deviceId)}"${c.deviceId===S.cam?' selected':''}>${esc(c.label||'Camera '+(i+1))}</option>`).join('')||'<option value="">No camera found</option>'}catch(e){}}
 async function camOn(){try{if(stream)stream.getTracks().forEach(t=>t.stop());const [w,h]=S.res.split('x').map(Number);
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:S.cam?{exact:S.cam}:undefined,width:{ideal:w},height:{ideal:h},frameRate:{ideal:25}}});
-  vid.srcObject=stream;await vid.play();cv.width=w;cv.height=h;$('#chCam').textContent='Camera live';$('#chCam').className='chip g';await listCams();
+  vid.srcObject=stream;await vid.play();cv.width=w;cv.height=h;cx.imageSmoothingQuality='high';
+  try{const tr=stream.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.focusMode&&cap.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+  {const vw=vid.videoWidth,vh=vid.videoHeight,low=vh<h;$('#camInfo').innerHTML=`Webcam is giving <b style="color:${low?'var(--bad)':'var(--ok)'}">${vw} × ${vh}</b>`+(low?' — lower than the chosen quality. This webcam cannot go higher; a Full HD (1080p) webcam will give sharper claims.':'')}$('#chCam').textContent='Camera live';$('#chCam').className='chip g';await listCams();
   }catch(e){$('#chCam').textContent='Camera blocked';$('#chCam').className='chip r';toast('Camera not available: '+e.message,'r')}}
 $('#camOn').onclick=async()=>{await camOn();if(stream)toast('Camera started','g')};
 function draw(){const W=cv.width,H=cv.height;cx.fillStyle='#000';cx.fillRect(0,0,W,H);
@@ -472,12 +475,12 @@ async function onScan(code){code=code.trim().replace(/\s+/g,'');if(code.length<4
   if(photosOn(cur.plat))showPh();else startRec();
   setPk();tick=setInterval(setPk,500)}
 function startRec(){if(!cur||cur.phase==='rec')return;cur.phase='rec';cur.recStart=new Date();chunks=[];
-  rec=new MediaRecorder(cv.captureStream(25),MIME?{mimeType:MIME,videoBitsPerSecond:S.res==='1920x1080'?3e6:S.res==='854x480'?8e5:1.5e6}:undefined);
+  rec=new MediaRecorder(cv.captureStream(25),MIME?{mimeType:MIME,videoBitsPerSecond:({'2560x1440':16e6,'1920x1080':10e6,'1280x720':5e6,'854x480':1.5e6})[S.res]||10e6}:undefined);
   rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.start(1000);$('#ph').hidden=true;beep(1300,70,2);setPk()}
 function stopRec(){return new Promise(ok=>{if(!rec||rec.state==='inactive')return ok(null);rec.onstop=()=>ok(new Blob(chunks,{type:MIME||'video/webm'}));rec.stop()})}
 function snap(tag){if(!cur)return Promise.resolve(null);const c=cur;const f=$('#flash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60);beep(1500,50);
   const k=document.createElement('canvas');k.width=cv.width;k.height=cv.height;k.getContext('2d').drawImage(cv,0,0);
-  const pr=new Promise(ok=>k.toBlob(b=>{if(b)c.snaps.push({tag,b});ok(b)},'image/jpeg',.9));c.snapP.push(pr);
+  const pr=new Promise(ok=>k.toBlob(b=>{if(b)c.snaps.push({tag,b});ok(b)},'image/jpeg',.96));c.snapP.push(pr);
   pr.then(b=>{if(b&&cur===c&&tag!=='photo'){const im=document.createElement('img');im.src=URL.createObjectURL(b);$('#phThumbs').appendChild(im)}});
   if(tag==='photo')toast('Extra photo taken');return pr}
 const STEPS={tracking:{t:'Press P · Tracking ID photo',d:'Hold the shipping label to the camera — tracking ID readable.'},
@@ -639,7 +642,7 @@ setInterval(()=>{const el=$('#updPop'),open=el.style.display==='flex';
 $('#upNow').onclick=async()=>{if(cur)return;$('#upTitle').textContent='Installing… the app will reopen';$('.upb').style.display='none';await aestmo.installUpdate()};
 $('#upLater').onclick=()=>{$('#updPop').style.display='none';updLater=true;if(popD)updBar(popD)};
 aestmo.onUpdate(updBar);
-const WHATS_NEW='Updates now show as a big pop-up.';
+const WHATS_NEW='Sharper video and photos: Full HD 1080p is now the default. Change it in Setup → Camera.';
 aestmo.version().then(async v=>{$('#verTxt').textContent='Aestmo Returns Recorder '+v;$('#sideVer').textContent='v'+v;
   try{while(!db)await new Promise(r=>setTimeout(r,100));const last=await kvGet('lastVer');if(last!==v){$('#updMsg').textContent=`Version ${v} installed: ${WHATS_NEW}`;setTimeout(()=>{beep(1000,80,2);toast(`✓ Version ${v} installed — ${WHATS_NEW}`,'g')},1500)}await kvSet('lastVer',v)}catch(e){}});
 $('#updChk').onclick=()=>{$('#updMsg').textContent='Checking…';aestmo.checkUpdate()};
@@ -647,6 +650,7 @@ $('#updChk').onclick=()=>{$('#updMsg').textContent='Checking…';aestmo.checkUpd
 /* ---------- start ---------- */
 (async()=>{db=await idb();const old=await kvGet('settings')||{};if(old.accs){if(/^Amazon 1/.test(old.accs.Amazon))delete old.accs.Amazon;if(/^Meesho 1/.test(old.accs.Meesho))delete old.accs.Meesho}S={...S,...old,accs:{...S.accs,...(old.accs||{})},curA:old.curA||{}};
   if(old.acc&&!old.accs){S.accs.Flipkart=old.acc;S.curA.Flipkart=old.cur}delete S.acc;delete S.cur;
+  if(!old.resV){S.resV=2;if(S.res==='1280x720')S.res='1920x1080';saveS()}
   S.rules={...RULES,...(old.rules||{})};S.photos={Flipkart:true,Amazon:true,Meesho:true,...(old.photos||{})};S.prefix={Flipkart:'FMPR,FMPP',Amazon:'',Meesho:'',...(old.prefix||{})};S.panel={...PANELS,...(old.panel||{})};fillPre();fillImp();fillRules();fillAcc();$('#staff').value=S.staff;PLATS.forEach(p=>$('#acc-'+p).value=S.accs[p]);$('#keepOk').checked=S.keepOk;$('#warnSec').value=S.warn;$('#resSel').value=S.res;$('#fDay').value=dayOf(new Date());
   if(!MIME)toast('Video recording is not supported on this PC','r');
   try{await setDir(await kvGet('dirPath')||await aestmo.defaultFolder())}catch(e){showDir()}

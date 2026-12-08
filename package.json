@@ -1,7 +1,7 @@
 {
   "name": "aestmo-returns-recorder",
   "productName": "Aestmo Returns Recorder",
-  "version": "1.6.3",
+  "version": "1.7.0",
   "description": "Aestmo return packet recording and claims",
   "author": "Aestmo",
   "main": "main.js",
