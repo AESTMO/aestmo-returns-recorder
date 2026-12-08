@@ -2,14 +2,24 @@ Unicode true
 SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
+!include "x64.nsh"
 
 !define APPNAME "Aestmo Returns Recorder"
 !define EXENAME "Aestmo Returns Recorder.exe"
-!define VERSION "1.4.0"
+!define VERSION "1.4.1"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AestmoReturnsRecorder"
 
 Name "${APPNAME}"
-OutFile "dist\Aestmo-Returns-Recorder-Setup-${VERSION}.exe"
+!ifndef ARCH
+  !define ARCH "x64"
+!endif
+!if "${ARCH}" == "ia32"
+  !define SRC "dist\win-ia32-unpacked"
+  OutFile "dist\Aestmo-Returns-Recorder-Setup-${VERSION}-32bit.exe"
+!else
+  !define SRC "dist\win-unpacked"
+  OutFile "dist\Aestmo-Returns-Recorder-Setup-${VERSION}.exe"
+!endif
 InstallDir "$LOCALAPPDATA\Programs\${APPNAME}"
 InstallDirRegKey HKCU "Software\Aestmo\ReturnsRecorder" "InstallDir"
 RequestExecutionLevel user
@@ -37,13 +47,22 @@ VIAddVersionKey "LegalCopyright" "Aestmo"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 
+Function .onInit
+!if "${ARCH}" != "ia32"
+  ${IfNot} ${RunningX64}
+    MessageBox MB_ICONSTOP "This PC has 32-bit Windows.$\r$\nPlease use the 32-bit setup: Aestmo-Returns-Recorder-Setup-${VERSION}-32bit.exe"
+    Abort
+  ${EndIf}
+!endif
+FunctionEnd
+
 Section "Install"
   ; stop a running copy so files can be replaced
   nsExec::Exec 'taskkill /F /IM "${EXENAME}"'
   Sleep 800
   SetOutPath "$INSTDIR"
   RMDir /r "$INSTDIR\resources"
-  File /r "dist\win-unpacked\*.*"
+  File /r "${SRC}\*.*"
   File "build\icon.ico"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 

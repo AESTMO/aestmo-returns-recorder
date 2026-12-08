@@ -21,12 +21,14 @@ async function checkForUpdate(manual) {
     if (win) win.webContents.send('update', { state: 'downloading', version: info.version });
     const dir = path.join(app.getPath('userData'), 'updates'); await fs.promises.mkdir(dir, { recursive: true });
     for (const f of await fs.promises.readdir(dir)) await fs.promises.rm(path.join(dir, f), { force: true });
+    const is32 = process.arch === 'ia32' && info.url_ia32;
+    const url = is32 ? info.url_ia32 : info.url, want = is32 ? info.sha256_ia32 : info.sha256;
     const file = path.join(dir, `setup-${info.version}.exe`);
-    const res = await net.fetch(info.url, { cache: 'no-store' });
+    const res = await net.fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error('download HTTP ' + res.status);
     const buf = Buffer.from(await res.arrayBuffer());
     const sha = crypto.createHash('sha256').update(buf).digest('hex');
-    if (info.sha256 && sha !== info.sha256.toLowerCase()) throw new Error('downloaded file is damaged (checksum mismatch)');
+    if (want && sha !== want.toLowerCase()) throw new Error('downloaded file is damaged (checksum mismatch)');
     await fs.promises.writeFile(file, buf);
     ready = { version: info.version, file, notes: info.notes || '' };
     if (win) win.webContents.send('update', { state: 'ready', version: ready.version, notes: ready.notes });
