@@ -1,0 +1,9 @@
+{
+  "version": "1.10.0",
+  "url": "https://raw.githubusercontent.com/AESTMO/aestmo-returns-recorder/updates/Aestmo-Returns-Recorder-Setup.exe",
+  "sha256": "70841f8e5317a0bee369855ae0e443320e23ba30159e1a52235c70b14e7b78a9",
+  "notes": "After each scan, choose the account with 1 / 2 / 3",
+  "date": "2026-12-08T12:36:09.729Z",
+  "url_ia32": "https://raw.githubusercontent.com/AESTMO/aestmo-returns-recorder/updates/Aestmo-Returns-Recorder-Setup-32bit.exe",
+  "sha256_ia32": "f5d810ca6545aa77d953b2f32e679ae655b3f8f48285f8d08fce70f6469cbd8e"
+}
