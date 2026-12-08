@@ -175,7 +175,7 @@ label.f{display:block;font-size:11.5px;font-weight:700;letter-spacing:.02em;colo
           <div class="phth" id="phThumbs"></div>
         </div></div>
         <div id="flash"></div></div>
-      <div class="hint"><span><b>SCAN</b>new packet</span><span><b>P</b>photo (tracking, packet)</span><span><b>R</b>record</span><span><b>1</b>OK (nothing saved)</span><span><b>2</b>Wrong</span><span><b>3</b>Damaged</span><span><b>4</b>Missing</span><span><b>5</b>Extra photo</span><span><b>ESC</b>Cancel</span></div>
+      <div class="hint"><span><b>SCAN</b>new packet</span><span><b>P</b>photo (tracking, packet · then 2 product after video)</span><span><b>R</b>record</span><span><b>1</b>OK (nothing saved)</span><span><b>2</b>Wrong</span><span><b>3</b>Damaged</span><span><b>4</b>Missing</span><span><b>5</b>Extra photo</span><span><b>ESC</b>Cancel</span></div>
       <div class="below">
         <div class="cnt"><div><b id="cAll">0</b><span>Scanned today</span></div><div><b id="cOk">0</b><span>OK</span></div><div><b id="cBad">0</b><span>Claims</span></div><div><b id="cPend">0</b><span>Claim pending</span></div></div>
         <div class="box"><label class="f">TODAY'S LAST PACKETS</label><ul class="last" id="last"></ul></div>
@@ -195,9 +195,9 @@ label.f{display:block;font-size:11.5px;font-weight:700;letter-spacing:.02em;colo
       </div>
       <div class="res">
         <button class="b-ok" data-r="OK" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>OK</b><small>Stop · nothing saved</small></span><kbd>1</kbd></button>
-        <button class="b-wr" data-r="WRONG" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span><b>WRONG</b><small>Stop · save</small></span><kbd>2</kbd></button>
-        <button class="b-dm" data-r="DAMAGED" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><span><b>DAMAGED</b><small>Stop · save</small></span><kbd>3</kbd></button>
-        <button class="b-ms" data-r="MISSING" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg></span><span><b>MISSING</b><small>Stop · save</small></span><kbd>4</kbd></button>
+        <button class="b-wr" data-r="WRONG" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span><b>WRONG</b><small>Stop · then P, P product</small></span><kbd>2</kbd></button>
+        <button class="b-dm" data-r="DAMAGED" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><span><b>DAMAGED</b><small>Stop · then P, P product</small></span><kbd>3</kbd></button>
+        <button class="b-ms" data-r="MISSING" disabled><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg></span><span><b>MISSING</b><small>Stop · then P, P product</small></span><kbd>4</kbd></button>
       </div>
       <div class="duo"><button id="snap" disabled>Extra photo · 5</button><button id="cancel" disabled>Cancel · Esc</button></div>
       <div class="box ck"><label class="f" id="ckHead">Claim video checklist</label><ol id="ck"></ol></div>
@@ -280,7 +280,7 @@ td span.mute{display:inline-block;max-width:230px;overflow:hidden;text-overflow:
     </div>
     <div class="box" style="grid-column:1/-1">
       <h3 data-n="4">Claim rules per platform</h3>
-      <p class="mute" style="margin:0;font-size:13px">This checklist shows to staff while recording. Edit it whenever a platform changes its claim video rules (one step per line). Flow: scan → P (tracking ID photo) → P (packet ID photo) → R (start recording) → 1 / 2 / 3 / 4 (stop and save). Every photo has the tracking ID, date and time printed on it. Product photos after the video are optional per platform.</p>
+      <p class="mute" style="margin:0;font-size:13px">This checklist shows to staff while recording. Edit it whenever a platform changes its claim video rules (one step per line). Flow: scan → P (tracking ID photo) → P (packet ID photo) → R (start recording) → 2 / 3 / 4 (stop recording) → P, P (2 product photos) → saved. Key 1 = OK, nothing saved. Every photo has the tracking ID, date and time printed on it. Product photos can be switched off per platform.</p>
       <div class="set" id="rulesBox"></div>
       <button id="rulesReset">Reset rules to default</button>
     </div>
@@ -371,7 +371,7 @@ function fillRules(){$('#rulesBox').innerHTML=PLATS.map(p=>`<div><label class="f
   <textarea id="r-${p}" data-rp="${p}" rows="8" style="width:100%;font:inherit;font-size:14px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card)">${esc(S.rules[p])}</textarea>
   <label class="f"><input type="checkbox" data-ph="${p}" ${S.photos[p]!==false?'checked':''} style="min-height:auto;width:auto"> Tracking ID + packet ID photos before video (${p})</label>
   <label class="f" for="pu-${p}" style="margin-top:8px">SELLER PANEL LINK FOR “RAISE CLAIM” (paste the returns / claims page link)</label><input id="pu-${p}" data-pu="${p}" value="${esc(S.panel[p]||'')}" placeholder="https://…">
-  <label class="f"><input type="checkbox" data-pr="${p}" ${S.prod&&S.prod[p]?'checked':''} style="min-height:auto;width:auto"> Also 2 product photos after video on claims (${p})</label></div>`).join('')}
+  <label class="f"><input type="checkbox" data-pr="${p}" ${!(S.prod&&S.prod[p]===false)?'checked':''} style="min-height:auto;width:auto"> Also 2 product photos after video on claims (${p})</label></div>`).join('')}
 function showCk(){$('#ckHead').textContent=S.curP+' claim video checklist';$('#ck').innerHTML=(S.rules[S.curP]||'').split('\n').filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join('');$('.ck').classList.toggle('live',!!cur)}
 $('#rulesBox').addEventListener('change',e=>{const t=e.target;if(t.dataset.rp)S.rules[t.dataset.rp]=t.value;if(t.dataset.pu)S.panel[t.dataset.pu]=t.value.trim();if(t.dataset.ph)S.photos[t.dataset.ph]=t.checked;if(t.dataset.pr){S.prod=S.prod||{};S.prod[t.dataset.pr]=t.checked}saveS();showCk()});
 $('#rulesReset').onclick=()=>{S.rules={...RULES};S.panel={...PANELS};fillRules();showCk();saveS();toast('Rules reset','g')};
@@ -440,7 +440,7 @@ let cur=null,rec=null,chunks=[],tick;
 const MIME=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
 const EXT=MIME.startsWith('video/mp4')?'mp4':'webm';
 const photosOn=p=>S.photos[p]!==false;
-const prodOn=p=>!!(S.prod&&S.prod[p]);
+const prodOn=p=>!(S.prod&&S.prod[p]===false);
 async function detect(code){const k=code.toUpperCase();
   try{const m=await req(tx('awb').get(k));if(m)return {...m,how:'file'}}catch(e){}
   for(const p of PLATS)for(const pre of (S.prefix[p]||'').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean))
@@ -486,7 +486,7 @@ async function choose(result){const c=cur;if(!c)return;const claim=BAD.includes(
   mark(result)}
 async function photoKey(){const c=cur;if(!c)return;
   if(c.phase==='pre'){if(c.pre<2){snap(c.pre===0?'tracking':'packet');c.pre++;showPh();setPk()}else{beep(220,150);toast('Photos done — press R to start recording')}return}
-  if(c.phase==='photos'){snap(c.step===0?'product1':'product2');c.step++;if(c.step>=2){$('#ph').hidden=true;await mark(c.pending)}else showPh();return}
+  if(c.phase==='photos'){snap(c.step===0?'product1':'product2');c.step++;if(c.step>=2){$('#ph').hidden=true;await mark(c.pending)}else{showPh();setPk()}return}
   snap('photo')}
 function recKey(){const c=cur;if(!c)return;if(c.phase!=='pre')return;if(photosOn(c.plat)&&c.pre<2){beep(220,150);toast(`Take the ${c.pre===0?'tracking ID':'packet ID'} photo first (P)`,'r');return}startRec()}
 $('#phBtn').onclick=()=>{if(cur&&cur.phase==='pre'&&cur.pre>=2)recKey();else photoKey()};
@@ -619,7 +619,7 @@ function updBar(d){const u=$('#upd');
   else if(d.state==='none'){$('#updMsg').textContent=`You have the latest version (${d.version}).`}
   else if(d.state==='error'){$('#updMsg').textContent='Could not check for update: '+d.message+'. Check the internet and try again.'}}
 aestmo.onUpdate(updBar);
-const WHATS_NEW='New Raise claim button on the Claims screen: copies the ID, opens the claim folder and the seller panel.';
+const WHATS_NEW='After Wrong / Damaged / Missing, press P two times for the 2 product photos.';
 aestmo.version().then(async v=>{$('#verTxt').textContent='Aestmo Returns Recorder '+v;$('#sideVer').textContent='v'+v;
   try{while(!db)await new Promise(r=>setTimeout(r,100));const last=await kvGet('lastVer');if(last!==v){$('#updMsg').textContent=`Version ${v} installed: ${WHATS_NEW}`;setTimeout(()=>{beep(1000,80,2);toast(`✓ Version ${v} installed — ${WHATS_NEW}`,'g')},1500)}await kvSet('lastVer',v)}catch(e){}});
 $('#updChk').onclick=()=>{$('#updMsg').textContent='Checking…';aestmo.checkUpdate()};
