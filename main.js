@@ -50,6 +50,7 @@ function runSetup(relaunch) {
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
 let win;
+const panels = new Map();
 const defaultFolder = () => path.join(app.getPath('documents'), 'Aestmo Returns');
 const safe = s => String(s).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/^\.+/, '_');
 const target = (root, parts) => path.join(root, ...parts.map(safe));
@@ -96,6 +97,29 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('list', async (e, root, parts) => {
     try { return (await fs.promises.readdir(target(root, parts), { withFileTypes: true })).filter(d => d.isFile()).map(d => d.name); } catch { return []; }
+  });
+  // Seller panel windows: one per platform + account, each with its own saved login (like a separate browser profile).
+  // Staff log in themselves; the app never sees or stores passwords.
+  ipcMain.handle('openPanel', async (e, platform, account, url) => {
+    if (!/^https:\/\//i.test(url || '')) return 'bad-url';
+    const key = `${platform}-${account}`.replace(/[^\w-]/g, '_');
+    let w = panels.get(key);
+    if (w && !w.isDestroyed()) { if (w.isMinimized()) w.restore(); w.focus(); if (w.webContents.getURL() !== url) w.loadURL(url).catch(() => {}); return 'focused'; }
+    const ses = session.fromPartition('persist:panel-' + key);
+    ses.setPermissionRequestHandler((wc, perm, cb) => cb(perm === 'clipboard-sanitized-write'));
+    w = new BrowserWindow({ width: 1300, height: 850, title: `${platform} · ${account} — seller panel`, autoHideMenuBar: true, icon: path.join(__dirname, 'app', 'icon.png'),
+      webPreferences: { session: ses, contextIsolation: true, nodeIntegration: false, sandbox: true } });
+    w.setMenuBarVisibility(false);
+    w.on('page-title-updated', ev => { ev.preventDefault(); });
+    w.webContents.on('before-input-event', (ev, input) => {
+      if (input.type !== 'keyDown') return;
+      if (input.alt && input.key === 'ArrowLeft' && w.webContents.canGoBack()) w.webContents.goBack();
+      else if (input.key === 'F5') w.webContents.reload();
+    });
+    w.on('closed', () => panels.delete(key));
+    panels.set(key, w);
+    w.loadURL(url).catch(() => {});
+    return 'opened';
   });
   ipcMain.handle('removeFile', async (e, root, parts, name) => {
     try { await fs.promises.rm(path.join(target(root, parts), safe(name)), { force: true }); return true; } catch { return false; }

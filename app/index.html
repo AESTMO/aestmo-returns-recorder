@@ -287,6 +287,11 @@ td span.mute{display:inline-block;max-width:230px;overflow:hidden;text-overflow:
       <button id="rulesReset">Reset rules to default</button>
     </div>
     <div class="box" style="grid-column:1/-1">
+      <h3 data-n="★">Seller panel logins</h3>
+      <p class="mute" style="margin:0;font-size:13px">Open each account once and log in the normal way (password and OTP). The app keeps each account logged in separately, like a browser, so <b style="color:var(--ink)">Raise claim</b> opens the right panel already logged in. Passwords are never stored by this app. If a panel logs out after some days, log in again here.</p>
+      <div id="logins" style="display:flex;gap:10px;flex-wrap:wrap"></div>
+    </div>
+    <div class="box" style="grid-column:1/-1">
       <h3 data-n="5">Auto-detect platform from the tracking ID</h3>
       <p class="mute" style="margin:0;font-size:13px">When a label is scanned, the app first looks for the ID in the returns files you import here. That gives the exact platform, account, Order ID and SKU. If the ID isn't found, it checks the prefix rules. If neither matches, it uses the platform selected on screen and shows a warning.</p>
       <div class="set">
@@ -388,6 +393,8 @@ const RULES={
  Meesho:'Show ALL sides of the sealed packet (outer condition)\nKeep label, AWB, Order ID and courier barcode readable\nOpen in ONE continuous take — do not stop or cut\nShow the product from all sides\nProduct photos if the claim needs them'};
 S.rules={...RULES};S.photos={Flipkart:true,Amazon:true,Meesho:true};S.prefix={Flipkart:'FMPR,FMPP',Amazon:'',Meesho:''};
 const PANELS={Flipkart:'https://seller.flipkart.com/',Amazon:'https://sellercentral.amazon.in/',Meesho:'https://supplier.meesho.com/'};S.panel={...PANELS};
+function fillLogins(){$('#logins').innerHTML=PLATS.flatMap(p=>accsOf(p).map(a=>`<button data-lp="${p}" data-la="${esc(a)}"><span class="pf pf-${p}">${p}</span> ${esc(a)} · open / log in</button>`)).join('')}
+$('#logins').addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(!b)return;const u=(S.panel[b.dataset.lp]||'').trim();if(!/^https:\/\//i.test(u))return toast('Set the seller panel link in Setup → 4 first','r');aestmo.openPanel(b.dataset.lp,b.dataset.la,u)});
 function fillRules(){$('#rulesBox').innerHTML=PLATS.map(p=>`<div><label class="f" for="r-${p}"><span class="pf pf-${p}">${p}</span> checklist</label>
   <textarea id="r-${p}" data-rp="${p}" rows="8" style="width:100%;font:inherit;font-size:14px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card)">${esc(S.rules[p])}</textarea>
   <label class="f"><input type="checkbox" data-ph="${p}" ${S.photos[p]!==false?'checked':''} style="min-height:auto;width:auto"> Tracking ID + packet ID photos before video (${p})</label>
@@ -397,7 +404,7 @@ function showCk(){$('#ckHead').textContent=S.curP+' claim video checklist';$('#c
 $('#rulesBox').addEventListener('change',e=>{const t=e.target;if(t.dataset.rp)S.rules[t.dataset.rp]=t.value;if(t.dataset.pu)S.panel[t.dataset.pu]=t.value.trim();if(t.dataset.ph)S.photos[t.dataset.ph]=t.checked;if(t.dataset.pr){S.prod=S.prod||{};S.prod[t.dataset.pr]=t.checked}saveS();showCk()});
 $('#rulesReset').onclick=()=>{S.rules={...RULES};S.panel={...PANELS};fillRules();showCk();saveS();toast('Rules reset','g')};
 const accsOf=p=>(S.accs[p]||'').split(',').map(s=>s.trim()).filter(Boolean);
-function fillAcc(){
+function fillAcc(){try{fillLogins()}catch(e){}
   $('#plat').innerHTML=PLATS.map(p=>`<button data-p="${p}" class="${p===S.curP?'on':''}">${p}</button>`).join('');
   const l=accsOf(S.curP);if(!l.includes(S.curA[S.curP]))S.curA[S.curP]=l[0]||'';
   $('#acc').innerHTML=l.map(a=>`<option${a===S.curA[S.curP]?' selected':''}>${esc(a)}</option>`).join('');
@@ -582,7 +589,7 @@ $('#tb').addEventListener('click',async e=>{const tr=e.target.closest('tr');if(!
   if(e.target.matches('[data-raise]')){let u=(S.panel[r.platform]||'').trim();if(!/^https:\/\//i.test(u))return toast('Set the '+r.platform+' seller panel link in Setup → 4 (must start with https://)','r');
     try{await navigator.clipboard.writeText(r.code)}catch(x){}
     if(dir&&r.path&&r.path.split('/').length===3)aestmo.openFolder(dir.path,r.path.split('/'));
-    window.open(u);toast(`ID ${r.code} copied · folder opened · ${r.platform} ${r.account} panel opening. After submitting, type the claim ID here.`,'g');return}
+    await aestmo.openPanel(r.platform,r.account||'Account',u);toast(`ID ${r.code} copied · folder opened · ${r.platform} ${r.account} panel opened. After submitting, type the claim ID here.`,'g');return}
   if(e.target.matches('[data-copy]')){try{await navigator.clipboard.writeText(r.code);toast('Copied '+r.code,'g')}catch(x){}}
   if(e.target.matches('[data-det]'))return showDet(r);
   if(e.target.matches('[data-play]')){if(!dir)return;
@@ -672,7 +679,7 @@ setInterval(()=>{const el=$('#updPop'),open=el.style.display==='flex';
 $('#upNow').onclick=async()=>{if(cur)return;$('#upTitle').textContent='Installing… the app will reopen';$('.upb').style.display='none';await aestmo.installUpdate()};
 $('#upLater').onclick=()=>{$('#updPop').style.display='none';updLater=true;if(popD)updBar(popD)};
 aestmo.onUpdate(updBar);
-const WHATS_NEW='Search any ID across all dates and click it for full details. Claim videos are deleted after 7 days (photos and details stay) — change in Setup.';
+const WHATS_NEW='Seller panels now open inside the app and stay logged in per account. Log in once in Setup → Seller panel logins.';
 aestmo.version().then(async v=>{$('#verTxt').textContent='Aestmo Returns Recorder '+v;$('#sideVer').textContent='v'+v;
   try{while(!db)await new Promise(r=>setTimeout(r,100));const last=await kvGet('lastVer');if(last!==v){$('#updMsg').textContent=`Version ${v} installed: ${WHATS_NEW}`;setTimeout(()=>{beep(1000,80,2);toast(`✓ Version ${v} installed — ${WHATS_NEW}`,'g')},1500)}await kvSet('lastVer',v)}catch(e){}});
 $('#updChk').onclick=()=>{$('#updMsg').textContent='Checking…';aestmo.checkUpdate()};

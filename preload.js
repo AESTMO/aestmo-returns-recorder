@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('aestmo', {
   write: (root, parts, name, buf) => ipcRenderer.invoke('write', root, parts, name, buf),
   read: (root, parts) => ipcRenderer.invoke('read', root, parts),
   list: (root, parts) => ipcRenderer.invoke('list', root, parts),
+  openPanel: (platform, account, url) => ipcRenderer.invoke('openPanel', platform, account, url),
   removeFile: (root, parts, name) => ipcRenderer.invoke('removeFile', root, parts, name),
   copyAll: (from, to) => ipcRenderer.invoke('copyAll', from, to),
   exists: root => ipcRenderer.invoke('exists', root),
